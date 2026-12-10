@@ -456,6 +456,13 @@
       "when": 1794523762044,
       "tag": "0064_auto_reporting_line",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796907500036,
+      "tag": "0065_hr_action_static_sql",
+      "breakpoints": true
     }
   ]
 }
