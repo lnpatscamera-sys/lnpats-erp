@@ -5,7 +5,7 @@ export type PersonnelCategory = (typeof PERSONNEL_CATEGORIES)[number];
 export const OFFICER_CATEGORIES: readonly string[] = ['Newly Recruited Officer', 'In-Service Officer'];
 
 export const EMPLOYMENT_TYPES = ['Permanent', 'Contract', 'Temporary', 'Volunteer', 'Consultant'];
-export const EMPLOYMENT_STATUSES = ['Active', 'On Leave', 'Suspended', 'Retired', 'Terminated', 'Deceased'];
+export const EMPLOYMENT_STATUSES = ['Active', 'On Leave', 'Suspended', 'Resigned', 'Transferred', 'Retired', 'Terminated', 'Deceased'];
 export const ENROLLMENT_DOCUMENTS = ['Passport Photo', 'Appointment Letter', 'Promotion Letter', 'Transfer Letter', 'Academic Certificate', 'Professional Certificate', 'National ID', 'Birth Certificate', 'Medical Report', 'Police Clearance', 'Training Certificate', 'Service Record', 'Performance Evaluation', 'Other Document'];
 
 /** Which extra form sections each category shows. */

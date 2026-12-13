@@ -36,6 +36,7 @@ import { supervisorPositionOptions } from '@/lib/supervisor-positions';
 import { ReportingSupervisors } from '@/components/ReportingSupervisors';
 import { FileText } from 'lucide-react';
 import { PersonnelReportModal } from './PersonnelReportModal';
+import { PostHandover } from './PostHandover';
 
 type F = { placeholder?: string; required?: boolean; name: string; label: string; type?: string; options?: string[] | { value: string; label: string; disabled?: boolean }[]; col?: boolean; wide?: boolean };
 const COLUMN_FIELDS = new Set(['service_number', 'first_name', 'middle_name', 'last_name', 'gender', 'date_of_birth', 'nationality', 'marital_status', 'blood_group', 'phone', 'email', 'address', 'county', 'employment_status', 'employment_type', 'office_id', 'section_id', 'rank', 'position', 'date_joined', 'supervisor_id', 'establishment_post_id', 'lnp_class_number', 'education', 'promotion_history', 'training_history']);
@@ -82,6 +83,7 @@ export function HREnrollment({ d }: { d: HRData }) {
   const [fCat, setFCat] = useState('');
   const [fStatus, setFStatus] = useState('');
   const [showArchived, setShowArchived] = useState(false);
+  const [handover, setHandover] = useState<Employee | null>(null);
   const [busy, setBusy] = useState(false);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [dob, setDob] = useState('');
@@ -168,6 +170,7 @@ export function HREnrollment({ d }: { d: HRData }) {
 
   return (
     <section className="space-y-6">
+      {handover && <PostHandover from={handover} employees={emps} onClose={() => setHandover(null)} />}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {stats.map(([l, n]) => (
           <div key={l} className="border rounded-md p-3">
@@ -267,6 +270,7 @@ export function HREnrollment({ d }: { d: HRData }) {
                         <Button size="sm" variant="outline" onClick={() => open(e)}>Edit</Button>
                         <Button size="sm" variant="outline" onClick={() => setDocsFor(e)}>Documents</Button>
                         <Button size="sm" variant="outline" onClick={() => setMail(e)}>Email</Button>
+                        <Button size="sm" variant="outline" onClick={() => setHandover(e)}>Hand over post</Button>
                       </>
                     )}
                     <Button size="sm" variant="outline" onClick={() => setCard(e)}>ID card</Button>

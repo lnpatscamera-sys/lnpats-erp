@@ -124,3 +124,80 @@ export const completePasswordReset = createServerFn({ method: 'POST' })
     if (r.error) throw new Error(r.error.message);
     return { ok: true } as const;
   });
+
+const handoverSchema = z.object({
+  fromOfficerId: z.string().uuid(),
+  toOfficerId: z.string().uuid(),
+  reason: z.enum(['Resigned', 'Transferred', 'Retired', 'Terminated', 'Deceased']),
+  note: z.string().trim().max(500).default(''),
+});
+
+/**
+ * Model A post handover: the departing officer keeps their own dossier and history but loses sign-in;
+ * the incoming officer takes the post/section and receives their own login with a temporary password.
+ */
+export const handoverPost = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => handoverSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    if (data.fromOfficerId === data.toOfficerId) throw new Error('Choose a different incoming officer.');
+    const allowed = await context.supabase.rpc('has_any_role', { _user_id: context.userId, _roles: [...ENROLL_ROLES] });
+    if (allowed.error || !allowed.data) throw new Error('Only Human Resources can hand over a post.');
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const cols = 'id,full_name,service_number,email,user_id,section_id,office_id,establishment_post_id,position,official_email,archived_at';
+    const [fromR, toR] = await Promise.all([
+      supabaseAdmin.from('officers').select(cols).eq('id', data.fromOfficerId).single(),
+      supabaseAdmin.from('officers').select(cols).eq('id', data.toOfficerId).single(),
+    ]);
+    const from = fromR.data, to = toR.data;
+    if (!from || !to) throw new Error('Officer record not found.');
+    if (to.archived_at) throw new Error('The incoming officer record is archived.');
+    if (!to.email) throw new Error('The incoming officer has no email address on file.');
+    if (from.user_id && from.user_id === context.userId) throw new Error('You cannot hand over your own post.');
+
+    // 1. Incoming officer takes over the post (reporting line follows the section automatically).
+    const take = await supabaseAdmin.from('officers').update({
+      section_id: from.section_id, office_id: from.office_id, establishment_post_id: from.establishment_post_id,
+      position: from.position, employment_status: 'Active',
+    }).eq('id', to.id);
+    if (take.error) throw new Error('The incoming officer could not be assigned to the post.');
+
+    // 2. Departing officer: post vacated, sign-in blocked; dossier and history stay.
+    const leave = await supabaseAdmin.from('officers').update({ establishment_post_id: null, employment_status: data.reason }).eq('id', from.id);
+    if (leave.error) throw new Error('The departing officer record could not be updated.');
+    if (from.user_id) {
+      await supabaseAdmin.auth.admin.updateUserById(from.user_id, { ban_duration: '876000h' });
+      await supabaseAdmin.from('user_roles').delete().eq('user_id', from.user_id).neq('role', 'officer');
+    }
+
+    // 3. Incoming officer's own login with a temporary password and forced change.
+    const password = generatePassword();
+    let userId = to.user_id;
+    const meta = { full_name: to.full_name, lnp_id: to.service_number, must_change_password: true };
+    if (userId) {
+      const r = await supabaseAdmin.auth.admin.updateUserById(userId, { password, ban_duration: 'none', user_metadata: meta });
+      if (r.error) throw new Error('The incoming officer login could not be reset.');
+    } else {
+      const c = await supabaseAdmin.auth.admin.createUser({ email: to.email.toLowerCase(), password, email_confirm: true, user_metadata: meta });
+      if (c.error || !c.data.user) throw new Error(/already/i.test(c.error?.message ?? '') ? 'That email already belongs to another account.' : 'The login could not be created.');
+      userId = c.data.user.id;
+      const link = await supabaseAdmin.from('officers').update({ user_id: userId }).eq('id', to.id);
+      if (link.error) { await supabaseAdmin.auth.admin.deleteUser(userId); throw new Error('The login could not be linked to the officer.'); }
+    }
+
+    await supabaseAdmin.from('audit_logs').insert({
+      user_id: context.userId, action: 'post_handover', table_name: 'officers', record_id: to.id,
+      details: { from_officer: from.id, to_officer: to.id, post: from.establishment_post_id, reason: data.reason, note: data.note },
+    } as never);
+
+    let emailed = false;
+    try {
+      const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
+      const r = await sendTemplateEmail('staff-account', to.email, {
+        idempotencyKey: `staff-account-handover-${userId}-${Date.now()}`,
+        templateData: { name: to.full_name, username: to.service_number, password, officialEmail: to.official_email, loginUrl: 'https://lnpats-erp.lovable.app/auth' },
+      });
+      emailed = r.sent;
+    } catch (e) { console.error('handover email failed', e); }
+    return { emailed, password: emailed ? null : password, lnpId: to.service_number };
+  });
