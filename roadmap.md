@@ -1,5 +1,11 @@
 # LNPATS ERP Roadmap
 
+## Current request — complete ERP testing guide
+- [x] Map every section, role, request, report and approval flow.
+- [x] Create a branded step-by-step guide with flowcharts and test sign-off sheets.
+- [x] Render and visually inspect every page; correct any layout problems.
+- [x] Deliver the finished PDF for staff practice and UAT.
+
 ## Phase 1 (now)
 - [x] Add Instructor role, restricted personal workspace, assigned-course teaching tools and HR-supervisor reporting chain; permission tests and signed-in lesson creation verified.
 - [ ] Verify the Instructor-only workspace with a real assigned Instructor account — HR must approve an Instructor appointment and training administration must link the instructor profile and assign courses; no existing account currently holds Instructor.
