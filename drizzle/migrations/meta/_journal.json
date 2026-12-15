@@ -491,6 +491,13 @@
       "when": 1797343880238,
       "tag": "0069_ict_ticket_people_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797356271054,
+      "tag": "0070_multiple_daily_reports_per_day",
+      "breakpoints": true
     }
   ]
 }

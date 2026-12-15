@@ -1,0 +1,2 @@
+ALTER TABLE public.daily_reports DROP CONSTRAINT IF EXISTS daily_reports_officer_id_report_date_key;
+CREATE INDEX IF NOT EXISTS daily_reports_officer_date_idx ON public.daily_reports(officer_id, report_date);
