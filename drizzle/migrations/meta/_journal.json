@@ -463,6 +463,20 @@
       "when": 1796907500036,
       "tag": "0065_hr_action_static_sql",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797341741094,
+      "tag": "0066_role_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797341785661,
+      "tag": "0067_role_history_policy_speed",
+      "breakpoints": true
     }
   ]
 }

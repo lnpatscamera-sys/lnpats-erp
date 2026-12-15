@@ -11,7 +11,8 @@ import { Users, CalendarDays, PackageSearch, AlertTriangle, Mail } from "lucide-
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader, StatusBadge } from "@/components/AppShell";
-import { useAuth } from "@/lib/auth";
+import { ROLE_LABELS, useAuth } from "@/lib/auth";
+import { MODULES, canOpenModule, primaryRole } from "@/lib/role-management";
 import { LEAVE_STAGE_ROLES, SUPPLY_STAGE_ROLES } from "@/lib/workflow";
 import { phase2Options } from "@/lib/phase2-data";
 import { DOCUMENT_ROLES, REGISTRY_ROLES } from "@/lib/phase2";
@@ -49,7 +50,7 @@ function Dashboard() {
 }
 
 function CommandDashboard() {
-  const { hasAny } = useAuth();
+  const { hasAny, roles } = useAuth();
   const qc = useQueryClient();
   const [openOfficialEmails, setOpenOfficialEmails] = useState(false);
   const isSuperAdmin = hasAny(['system_admin', 'ict_admin']);
@@ -103,7 +104,7 @@ function CommandDashboard() {
   return (
     <div>
       <PageHeader
-        title="Command Dashboard"
+        title={`${ROLE_LABELS[primaryRole(roles)]} Dashboard`}
         subtitle="Live overview of the Academy — updates automatically"
         actions={
           <>
@@ -142,6 +143,12 @@ function CommandDashboard() {
           </>
         }
       />
+      <nav aria-label="Your areas" className="no-print mb-5 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Your areas:</span>
+        {MODULES.filter((m) => m.path !== "/dashboard" && canOpenModule(roles, m.path)).map((m) => (
+          <Link key={m.path} to={m.path as "/dashboard"} className="rounded-full border px-3 py-1 hover:bg-accent">{m.label}</Link>
+        ))}
+      </nav>
 
       {/* Command Reporting Live Status Banner with Clickable Buttons */}
       {command.data && (

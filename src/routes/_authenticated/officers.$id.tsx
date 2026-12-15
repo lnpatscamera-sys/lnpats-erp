@@ -1,5 +1,6 @@
 import { idLabel } from '@/lib/hr-enrollment';
 import { formValues } from "@/lib/export";
+import { RoleTimeline } from "@/components/RoleTimeline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -136,6 +137,8 @@ function OfficerPage() {
           </CardContent>
         </Card>
       </div>
+
+      {canPhoto || hasAny(['commandant']) ? <RoleTimeline officerId={id} /> : null}
 
       {reportOpen && (
         <PersonnelReportModal officerId={id} onClose={() => setReportOpen(false)} />

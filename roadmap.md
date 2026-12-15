@@ -1,5 +1,11 @@
 # LNPATS ERP Roadmap
 
+## Current request — role management and dashboard switching
+- [x] Role change on the same account with history, Commandant approval for sensitive roles, notifications and audit.
+- [x] Role Management screen: officers, approvals, role history, six reports with PDF, Excel and print.
+- [x] Menus, dashboard title and page access follow the role; role refreshes without signing out.
+- [ ] Future-dated role changes (effective date later than today) — not built; needs a decision on scheduling.
+
 ## Current request — complete ERP testing guide
 - [x] Map every section, role, request, report and approval flow.
 - [x] Create a branded step-by-step guide with flowcharts and test sign-off sheets.

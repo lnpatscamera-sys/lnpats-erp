@@ -15,6 +15,7 @@ import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { OfficialMailNavLink } from "./OfficialMail";
+import { canOpenModule } from "@/lib/role-management";
 import { canOpenOfficerPath, isIctOfficerWorkspace, isPersonalAccount, isInstructorWorkspace } from "@/lib/officer-access";
 
 type NavItem = { to: string; label: string; icon: typeof Users; params?: Record<string, string> };
@@ -60,7 +61,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: "/modules/$module", params: { module: "transport" }, label: "Transport", icon: Truck },
     ],
   },
-  { group: "Administration", items: [{ to: "/audit", label: "Audit Log", icon: ScrollText }, { to: "/admin/users", label: "Users & Roles", icon: ShieldCheck }, { to: "/admin/letterhead", label: "Report Letterhead", icon: FileText }, { to: "/manual", label: "User Manual", icon: FileText }] },
+  { group: "Administration", items: [{ to: "/audit", label: "Audit Log", icon: ScrollText }, { to: "/role-management", label: "Role Management", icon: Users }, { to: "/admin/users", label: "Users & Roles", icon: ShieldCheck }, { to: "/admin/letterhead", label: "Report Letterhead", icon: FileText }, { to: "/manual", label: "User Manual", icon: FileText }] },
 ];
 
 function SideNav({ onNav }: { onNav?: () => void }) {
@@ -82,7 +83,7 @@ function SideNav({ onNav }: { onNav?: () => void }) {
     {to:'/command',label:'Daily Report',icon:FileText}, {to:'/equipment-request',label:'Equipment Request',icon:Boxes},
     {to:'/supplies',label:'Supply Request',icon:PackageSearch}, {to:'/classroom',label:'Class Room',icon:GraduationCap},
     {to:'/mail',label:'Official Mail',icon:InboxIcon}, {to:'/manual',label:'User Manual',icon:FileText},
-  ]}] : NAV;
+  ]}] : NAV.map(g => ({ ...g, items: g.items.filter(i => canOpenModule(roles, i.to)) })).filter(g => g.items.length > 0);
   return (
     <nav className="flex flex-col gap-6 p-4 text-sm">
       <div className="flex items-center gap-3 px-2">
@@ -202,7 +203,7 @@ export function AppShell() {
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
           <PrintLetterhead />
-          {loading ? <p>Loading account…</p> : canOpenOfficerPath(roles,pathname) ? <Outlet /> : <div role="alert"><PageHeader title="Access Denied"/><p className="text-muted-foreground">Your account is not authorized to access this page.</p></div>}
+          {loading ? <p>Loading account…</p> : canOpenOfficerPath(roles,pathname) && canOpenModule(roles,pathname) ? <Outlet /> : <div role="alert"><PageHeader title="Access Denied"/><p className="text-muted-foreground">Your account is not authorized to access this page.</p></div>}
         </main>
       </div>
     </div>

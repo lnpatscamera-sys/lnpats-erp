@@ -5260,6 +5260,122 @@ export type Database = {
           },
         ]
       }
+      role_history: {
+        Row: {
+          applied_at: string | null
+          authorized_by: string
+          change_type: string
+          changed_by: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          device: string | null
+          effective_date: string
+          id: string
+          ip_address: string | null
+          new_role: Database["public"]["Enums"]["app_role"]
+          new_section_id: string | null
+          officer_id: string
+          old_roles: Database["public"]["Enums"]["app_role"][]
+          old_section_id: string | null
+          reason: string
+          remarks: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          authorized_by: string
+          change_type?: string
+          changed_by: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          device?: string | null
+          effective_date?: string
+          id?: string
+          ip_address?: string | null
+          new_role: Database["public"]["Enums"]["app_role"]
+          new_section_id?: string | null
+          officer_id: string
+          old_roles?: Database["public"]["Enums"]["app_role"][]
+          old_section_id?: string | null
+          reason: string
+          remarks?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          applied_at?: string | null
+          authorized_by?: string
+          change_type?: string
+          changed_by?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          device?: string | null
+          effective_date?: string
+          id?: string
+          ip_address?: string | null
+          new_role?: Database["public"]["Enums"]["app_role"]
+          new_section_id?: string | null
+          officer_id?: string
+          old_roles?: Database["public"]["Enums"]["app_role"][]
+          old_section_id?: string | null
+          reason?: string
+          remarks?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_history_new_section_id_fkey"
+            columns: ["new_section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_history_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "approvals"
+            referencedColumns: ["approver_id"]
+          },
+          {
+            foreignKeyName: "role_history_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_history_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_requests"
+            referencedColumns: ["requested_by"]
+          },
+          {
+            foreignKeyName: "role_history_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "officers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "role_history_old_section_id_fkey"
+            columns: ["old_section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sections: {
         Row: {
           created_at: string | null
@@ -7089,6 +7205,7 @@ export type Database = {
       branding_file_reader: { Args: { _name: string }; Returns: boolean }
       can_read_document: { Args: { _id: string }; Returns: boolean }
       cancel_appointment: { Args: { _id: string }; Returns: undefined }
+      cancel_role_change: { Args: { _id: string }; Returns: undefined }
       command_accounts: { Args: Record<PropertyKey, never>; Returns: Json }
       command_assign: { Args: { _payload: Json }; Returns: undefined }
       command_chain: {
@@ -7137,6 +7254,10 @@ export type Database = {
         Args: { _approve: boolean; _id: string; _note: string }
         Returns: undefined
       }
+      decide_role_change: {
+        Args: { _approve: boolean; _id: string; _note: string }
+        Returns: undefined
+      }
       erp_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       facility_action: {
         Args: { _action: string; _id: string; _payload?: Json }
@@ -7179,6 +7300,19 @@ export type Database = {
       hr_assign_section_head: {
         Args: { _head: string; _section: string }
         Returns: undefined
+      }
+      hr_change_role: {
+        Args: {
+          _authorized_by: string
+          _effective: string
+          _officer: string
+          _reason: string
+          _remarks: string
+          _role: Database["public"]["Enums"]["app_role"]
+          _section: string
+          _type: string
+        }
+        Returns: Json
       }
       hr_file_access: { Args: { _path: string }; Returns: boolean }
       hr_head: { Args: { _officer: string }; Returns: boolean }
@@ -7276,6 +7410,25 @@ export type Database = {
       }
       register_inventory: {
         Args: { _metadata: Json; _quantity: number }
+        Returns: string
+      }
+      role_change_apply: { Args: { _id: string }; Returns: undefined }
+      role_change_approvers: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["app_role"][]
+      }
+      role_change_protected: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
+      }
+      role_change_sensitive: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: boolean
+      }
+      role_directory: { Args: Record<PropertyKey, never>; Returns: Json }
+      role_history_list: { Args: { _officer?: string }; Returns: Json }
+      role_label: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: string
       }
       same_approval_scope: {

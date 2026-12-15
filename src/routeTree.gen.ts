@@ -41,6 +41,7 @@ import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authent
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
 import { Route as AuthenticatedReceiptsRouteImport } from './routes/_authenticated/receipts'
 import { Route as AuthenticatedRegistryRouteImport } from './routes/_authenticated/registry'
+import { Route as AuthenticatedRoleManagementRouteImport } from './routes/_authenticated/role-management'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedStockMovementsRouteImport } from './routes/_authenticated/stock-movements'
@@ -228,6 +229,12 @@ const AuthenticatedRegistryRoute = AuthenticatedRegistryRouteImport.update({
   path: '/registry',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRoleManagementRoute =
+  AuthenticatedRoleManagementRouteImport.update({
+    id: '/role-management',
+    path: '/role-management',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -350,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/procurement': typeof AuthenticatedProcurementRoute
   '/receipts': typeof AuthenticatedReceiptsRoute
   '/registry': typeof AuthenticatedRegistryRoute
+  '/role-management': typeof AuthenticatedRoleManagementRoute
   '/search': typeof AuthenticatedSearchRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/stock-movements': typeof AuthenticatedStockMovementsRoute
@@ -399,6 +407,7 @@ export interface FileRoutesByTo {
   '/procurement': typeof AuthenticatedProcurementRoute
   '/receipts': typeof AuthenticatedReceiptsRoute
   '/registry': typeof AuthenticatedRegistryRoute
+  '/role-management': typeof AuthenticatedRoleManagementRoute
   '/search': typeof AuthenticatedSearchRoute
   '/security': typeof AuthenticatedSecurityRoute
   '/stock-movements': typeof AuthenticatedStockMovementsRoute
@@ -450,6 +459,7 @@ export interface FileRoutesById {
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
   '/_authenticated/receipts': typeof AuthenticatedReceiptsRoute
   '/_authenticated/registry': typeof AuthenticatedRegistryRoute
+  '/_authenticated/role-management': typeof AuthenticatedRoleManagementRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/stock-movements': typeof AuthenticatedStockMovementsRoute
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/procurement'
     | '/receipts'
     | '/registry'
+    | '/role-management'
     | '/search'
     | '/security'
     | '/stock-movements'
@@ -550,6 +561,7 @@ export interface FileRouteTypes {
     | '/procurement'
     | '/receipts'
     | '/registry'
+    | '/role-management'
     | '/search'
     | '/security'
     | '/stock-movements'
@@ -600,6 +612,7 @@ export interface FileRouteTypes {
     | '/_authenticated/procurement'
     | '/_authenticated/receipts'
     | '/_authenticated/registry'
+    | '/_authenticated/role-management'
     | '/_authenticated/search'
     | '/_authenticated/security'
     | '/_authenticated/stock-movements'
@@ -853,6 +866,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRegistryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/role-management': {
+      id: '/_authenticated/role-management'
+      path: '/role-management'
+      fullPath: '/role-management'
+      preLoaderRoute: typeof AuthenticatedRoleManagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/search': {
       id: '/_authenticated/search'
       path: '/search'
@@ -997,6 +1017,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
   AuthenticatedReceiptsRoute: typeof AuthenticatedReceiptsRoute
   AuthenticatedRegistryRoute: typeof AuthenticatedRegistryRoute
+  AuthenticatedRoleManagementRoute: typeof AuthenticatedRoleManagementRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSecurityRoute: typeof AuthenticatedSecurityRoute
   AuthenticatedStockMovementsRoute: typeof AuthenticatedStockMovementsRoute
@@ -1042,6 +1063,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,
   AuthenticatedReceiptsRoute: AuthenticatedReceiptsRoute,
   AuthenticatedRegistryRoute: AuthenticatedRegistryRoute,
+  AuthenticatedRoleManagementRoute: AuthenticatedRoleManagementRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSecurityRoute: AuthenticatedSecurityRoute,
   AuthenticatedStockMovementsRoute: AuthenticatedStockMovementsRoute,

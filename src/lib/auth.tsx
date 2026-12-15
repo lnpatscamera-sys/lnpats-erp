@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -44,6 +45,7 @@ export function AuthProvider({ children, onIdentityChange }: { children: ReactNo
     let active = true;
     let identity: string | null | undefined;
     let revision = 0;
+    let current: AppRole[] = [];
     const load = async (event: AuthChangeEvent, s: Session | null) => {
       if (!active) return;
       const nextIdentity = s?.user.id ?? null;
@@ -53,12 +55,13 @@ export function AuthProvider({ children, onIdentityChange }: { children: ReactNo
       setSession(s);
       if (!changed && event !== "USER_UPDATED") return;
       const currentRevision = ++revision;
+      current = [];
       setRoles([]);
       setLoading(true);
       try {
         if (s) {
           const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", s.user.id);
-          if (active && revision === currentRevision) setRoles(error ? [] : (data ?? []).map((r) => r.role));
+          if (active && revision === currentRevision) { current = error ? [] : (data ?? []).map((r) => r.role); setRoles(current); }
         }
       } finally {
         if (active && revision === currentRevision) setLoading(false);
@@ -71,7 +74,24 @@ export function AuthProvider({ children, onIdentityChange }: { children: ReactNo
       // Run database reads after the auth callback releases its session lock.
       setTimeout(() => { void load(event, s).catch(() => {}); }, 0);
     });
-    return () => { active = false; sub.subscription.unsubscribe(); };
+    // Pick up a role change made by HR while the officer is signed in, without a new sign-in.
+    const refresh = async () => {
+      if (!active || !identity) return;
+      const uid = identity;
+      const rev = revision;
+      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", uid);
+      if (!active || error || rev !== revision || identity !== uid) return;
+      const next = (data ?? []).map((r) => r.role);
+      if (next.length === current.length && next.every((r) => current.includes(r))) return;
+      const first = current.length === 0;
+      current = next;
+      setRoles(next);
+      if (!first) toast.info("Your role has been updated by Human Resource. Your dashboard and menus have been refreshed.");
+    };
+    const timer = setInterval(() => { void refresh().catch(() => {}); }, 30000);
+    const onFocus = () => { void refresh().catch(() => {}); };
+    window.addEventListener("focus", onFocus);
+    return () => { active = false; clearInterval(timer); window.removeEventListener("focus", onFocus); sub.subscription.unsubscribe(); };
   }, [onIdentityChange]);
 
   const hasAny = (r: AppRole[]) => roles.includes("system_admin") || r.some((x) => roles.includes(x));
