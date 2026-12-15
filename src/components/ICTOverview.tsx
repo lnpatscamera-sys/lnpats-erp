@@ -1,6 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { MetricBand, ReportActions } from "./Phase2Shared";
 import { resolutionHours, recordDetails, type ICTData } from "@/lib/ict";
+import { ticketReports } from "@/lib/ict-tickets";
 function counts(values: string[]) {
   return Object.entries(
     values.reduce<Record<string, number>>((a, v) => {
@@ -34,7 +35,7 @@ export function ICTOverview({ d }: { d: ICTData }) {
         items={[
           {
             label: "Open tickets",
-            value: d.tickets.filter((t) => !["Resolved", "Closed"].includes(t.status ?? "Open"))
+            value: d.tickets.filter((t) => !["Resolved", "Closed"].includes(t.status ?? "Submitted"))
               .length,
           },
           {
@@ -87,20 +88,8 @@ export function ICTOverview({ d }: { d: ICTData }) {
   );
 }
 export function ICTReports({ d }: { d: ICTData }) {
-  const sections = [
-    {
-      title: "Helpdesk Report",
-      rows: d.tickets.map((t) => ({
-        Number: t.ticket_number,
-        Subject: t.subject,
-        Category: t.issue_type,
-        Priority: t.priority,
-        Status: t.status,
-        Submitted: t.created_at,
-        Resolved: t.resolved_at,
-        ResolutionHours: resolutionHours(t.created_at, t.resolved_at),
-      })),
-    },
+  const sections: { title: string; rows: Record<string, unknown>[] }[] = [
+    ...ticketReports(d.tickets, d.ratings, (id) => d.offices.find((o) => o.id === id)?.name ?? "Not stated"),
     {
       title: "Incident Report",
       rows: d.records

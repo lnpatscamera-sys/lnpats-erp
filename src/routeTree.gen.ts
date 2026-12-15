@@ -36,6 +36,7 @@ import { Route as AuthenticatedLessonPlansRouteImport } from './routes/_authenti
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedManualRouteImport } from './routes/_authenticated/manual'
 import { Route as AuthenticatedMyActivitiesRouteImport } from './routes/_authenticated/my-activities'
+import { Route as AuthenticatedMyIctTicketsRouteImport } from './routes/_authenticated/my-ict-tickets'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authenticated/organization'
 import { Route as AuthenticatedProcurementRouteImport } from './routes/_authenticated/procurement'
@@ -201,6 +202,12 @@ const AuthenticatedMyActivitiesRoute =
     path: '/my-activities',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMyIctTicketsRoute =
+  AuthenticatedMyIctTicketsRouteImport.update({
+    id: '/my-ict-tickets',
+    path: '/my-ict-tickets',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -352,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/mail': typeof AuthenticatedMailRoute
   '/manual': typeof AuthenticatedManualRoute
   '/my-activities': typeof AuthenticatedMyActivitiesRoute
+  '/my-ict-tickets': typeof AuthenticatedMyIctTicketsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -402,6 +410,7 @@ export interface FileRoutesByTo {
   '/mail': typeof AuthenticatedMailRoute
   '/manual': typeof AuthenticatedManualRoute
   '/my-activities': typeof AuthenticatedMyActivitiesRoute
+  '/my-ict-tickets': typeof AuthenticatedMyIctTicketsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/procurement': typeof AuthenticatedProcurementRoute
@@ -454,6 +463,7 @@ export interface FileRoutesById {
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/manual': typeof AuthenticatedManualRoute
   '/_authenticated/my-activities': typeof AuthenticatedMyActivitiesRoute
+  '/_authenticated/my-ict-tickets': typeof AuthenticatedMyIctTicketsRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/organization': typeof AuthenticatedOrganizationRoute
   '/_authenticated/procurement': typeof AuthenticatedProcurementRoute
@@ -506,6 +516,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/manual'
     | '/my-activities'
+    | '/my-ict-tickets'
     | '/notifications'
     | '/organization'
     | '/procurement'
@@ -556,6 +567,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/manual'
     | '/my-activities'
+    | '/my-ict-tickets'
     | '/notifications'
     | '/organization'
     | '/procurement'
@@ -607,6 +619,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mail'
     | '/_authenticated/manual'
     | '/_authenticated/my-activities'
+    | '/_authenticated/my-ict-tickets'
     | '/_authenticated/notifications'
     | '/_authenticated/organization'
     | '/_authenticated/procurement'
@@ -831,6 +844,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMyActivitiesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/my-ict-tickets': {
+      id: '/_authenticated/my-ict-tickets'
+      path: '/my-ict-tickets'
+      fullPath: '/my-ict-tickets'
+      preLoaderRoute: typeof AuthenticatedMyIctTicketsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -1012,6 +1032,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedManualRoute: typeof AuthenticatedManualRoute
   AuthenticatedMyActivitiesRoute: typeof AuthenticatedMyActivitiesRoute
+  AuthenticatedMyIctTicketsRoute: typeof AuthenticatedMyIctTicketsRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRoute
   AuthenticatedProcurementRoute: typeof AuthenticatedProcurementRoute
@@ -1058,6 +1079,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedManualRoute: AuthenticatedManualRoute,
   AuthenticatedMyActivitiesRoute: AuthenticatedMyActivitiesRoute,
+  AuthenticatedMyIctTicketsRoute: AuthenticatedMyIctTicketsRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOrganizationRoute: AuthenticatedOrganizationRoute,
   AuthenticatedProcurementRoute: AuthenticatedProcurementRoute,

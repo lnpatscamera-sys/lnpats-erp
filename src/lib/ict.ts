@@ -1,8 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { fetchRatings, fetchTickets } from "./ict-tickets";
 export const ICT_PRIORITIES = ["Low", "Medium", "High", "Critical"];
-export const TICKET_STATUSES = ["Open", "Assigned", "In Progress", "Pending", "Resolved", "Closed"];
 export const INCIDENT_CATEGORIES = [
   "Hardware Failure",
   "Software Failure",
@@ -42,14 +42,6 @@ export function resolutionHours(created: string | null, resolved: string | null)
   if (!created || !resolved) return null;
   return Math.max(0, (Date.parse(resolved) - Date.parse(created)) / 3600000);
 }
-export function ticketActions(status: string, staff: boolean, owner: boolean) {
-  return [
-    ...(staff || owner ? ["note"] : []),
-    ...(staff && status !== "Closed" ? ["assign", "status"] : []),
-    ...(status === "Resolved" && (staff || owner) ? ["close"] : []),
-    ...(["Resolved", "Closed"].includes(status) && (staff || owner) ? ["reopen"] : []),
-  ];
-}
 async function fetchICT() {
   const read = async <T>(q: {
     range: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>;
@@ -64,6 +56,7 @@ async function fetchICT() {
   };
   const [
     tickets,
+    ratings,
     records,
     assets,
     maintenance,
@@ -73,7 +66,8 @@ async function fetchICT() {
     sections,
     directory,
   ] = await Promise.all([
-    read(supabase.from("tickets").select("*").order("created_at", { ascending: false })),
+    fetchTickets(),
+    fetchRatings(),
     read(supabase.from("ict_records").select("*").order("created_at", { ascending: false })),
     read(supabase.from("assets").select("*").eq("ict_managed", true).order("asset_number")),
     read(supabase.from("asset_maintenance").select("*").order("created_at", { ascending: false })),
@@ -86,6 +80,7 @@ async function fetchICT() {
   if (directory.error) throw directory.error;
   return {
     tickets,
+    ratings,
     records,
     assets,
     maintenance: maintenance.filter((m) => assets.some((a) => a.id === m.asset_id)),

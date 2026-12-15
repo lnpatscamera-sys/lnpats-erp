@@ -1,10 +1,10 @@
 # LNPATS ERP Roadmap
 
-## Current request — role management and dashboard switching
-- [x] Role change on the same account with history, Commandant approval for sensitive roles, notifications and audit.
-- [x] Role Management screen: officers, approvals, role history, six reports with PDF, Excel and print.
-- [x] Menus, dashboard title and page access follow the role; role refreshes without signing out.
-- [ ] Future-dated role changes (effective date later than today) — not built; needs a decision on scheduling.
+## Current request — ICT ticket tracking for requesters
+- [x] Ticket statuses, timeline, comments, files, ratings and access rules in the database.
+- [x] My ICT Tickets page, ticket details with progress tracker, confirm/reopen, rating, dashboard summary.
+- [x] ICT update area, management reports, in-app and email notices.
+- [ ] Try the screens signed in (needs a staff sign-in; not possible for the assistant).
 
 ## Current request — complete ERP testing guide
 - [x] Map every section, role, request, report and approval flow.

@@ -3,12 +3,13 @@ import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
 import { ictOptions } from '@/lib/ict';
-import { PageHeader, StatusBadge } from './AppShell';
+import { PageHeader } from './AppShell';
+import { TicketStatusBadge } from './TicketDetail';
 import { Button } from './ui/button';
 import { Mail, FileSpreadsheet } from 'lucide-react';
 import { ICTOfficialEmailsModal } from './ICTOfficialEmailsModal';
 
-const OPEN = (s: string | null) => !['Resolved', 'Closed'].includes(s ?? 'Open');
+const OPEN = (s: string | null) => !['Resolved', 'Closed'].includes(s ?? 'Submitted');
 
 export function ICTOfficerDashboard() {
   const { session } = useAuth();
@@ -22,7 +23,7 @@ export function ICTOfficerDashboard() {
   const me = d.directory.find((o) => o.user_id === session?.user.id);
   const mine = d.tickets.filter((t) => me && t.assigned_to === me.id);
   const open = mine.filter((t) => OPEN(t.status));
-  const pending = mine.filter((t) => t.status === 'Pending');
+  const pending = mine.filter((t) => (t.status ?? '').startsWith('Pending'));
   const resolved = mine.filter((t) => !OPEN(t.status));
   const unassigned = d.tickets.filter((t) => !t.assigned_to && OPEN(t.status));
   const network = d.records.filter((r) => r.kind === 'network');
@@ -89,7 +90,7 @@ export function ICTOfficerDashboard() {
                 {t.requester_name ?? person(t.reported_by)} · Priority: {t.priority ?? '—'}
               </span>
             </span>
-            <StatusBadge value={t.status ?? 'Open'} />
+            <TicketStatusBadge value={t.status} />
           </Link>
         ))}
       </section>

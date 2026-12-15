@@ -1,6 +1,6 @@
 import type { AppRole } from './auth';
-export const OFFICER_PATHS = ['/dashboard', '/ict', '/command', '/equipment-request', '/supplies', '/manual', '/classroom', '/mail', '/my-activities'] as const;
-export const INSTRUCTOR_PATHS = ['/dashboard', '/command', '/training', '/course-materials', '/lesson-plans', '/training-schedule', '/class-attendance', '/examinations', '/student-performance', '/manual', '/mail', '/notifications', '/ict', '/equipment-request', '/supplies', '/my-activities'] as const;
+export const OFFICER_PATHS = ['/dashboard', '/ict', '/my-ict-tickets', '/command', '/equipment-request', '/supplies', '/manual', '/classroom', '/mail', '/my-activities'] as const;
+export const INSTRUCTOR_PATHS = ['/dashboard', '/command', '/training', '/course-materials', '/lesson-plans', '/training-schedule', '/class-attendance', '/examinations', '/student-performance', '/manual', '/mail', '/notifications', '/ict', '/my-ict-tickets', '/equipment-request', '/supplies', '/my-activities'] as const;
 export function isInstructorWorkspace(roles: readonly AppRole[]) {
   return roles.includes('instructor') && roles.every(role => role === 'officer' || role === 'instructor');
 }

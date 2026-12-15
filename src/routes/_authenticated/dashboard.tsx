@@ -23,6 +23,7 @@ import { liberiaDateOnly } from '@/lib/time';
 import { OfficialMailButton } from '@/components/OfficialMail';
 import { POLICE_RANKS } from '@/lib/police-ranks';
 import { ICTOfficialEmailsModal } from '@/components/ICTOfficialEmailsModal';
+import { MyTicketsWidget } from '@/components/MyTicketsWidget';
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -350,6 +351,8 @@ function CommandDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <MyTicketsWidget />
 
       {/* Official Email Accounts Modal for Super Admin */}
       {isSuperAdmin && (

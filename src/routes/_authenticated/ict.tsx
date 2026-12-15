@@ -36,7 +36,7 @@ function ICTPage() {
     return (
       <div>
         <PageHeader title="ICT Helpdesk" />
-        <ICTTickets d={d} />
+        <ICTTickets />
       </div>
     );
   }
@@ -86,7 +86,7 @@ function ICTPage() {
           <ICTOverview d={d} />
         </TabsContent>
         <TabsContent value="tickets">
-          <ICTTickets d={d} />
+          <ICTTickets />
         </TabsContent>
         {kinds.map((t) => (
           <TabsContent value={t.id} key={t.id}>

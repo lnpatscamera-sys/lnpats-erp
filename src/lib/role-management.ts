@@ -49,6 +49,7 @@ export const MODULES: { path: string; label: string; roles: readonly AppRole[] |
   { path: '/hr', label: 'Human Resources', roles: ['hr_admin', 'hr_officer', ...TOP] },
   { path: '/role-management', label: 'Role Management', roles: ['hr_admin', 'hr_officer', 'commandant'] },
   { path: '/ict', label: 'ICT Helpdesk', roles: 'all' },
+  { path: '/my-ict-tickets', label: 'My ICT Tickets', roles: 'all' },
   { path: '/command', label: 'Command & Daily Reports', roles: 'all' },
   { path: '/facilities', label: 'Facility Management', roles: 'all' },
   { path: '/security', label: 'Internal Security (ISS)', roles: ['iss_officer', ...TOP] },
