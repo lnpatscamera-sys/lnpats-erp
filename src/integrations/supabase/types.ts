@@ -6209,14 +6209,205 @@ export type Database = {
           },
         ]
       }
+      ticket_attachments: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          id: string
+          name: string
+          path: string
+          size: number | null
+          ticket_id: string
+          uploaded_by: string
+          uploader_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          path: string
+          size?: number | null
+          ticket_id: string
+          uploaded_by: string
+          uploader_name: string
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          path?: string
+          size?: number | null
+          ticket_id?: string
+          uploaded_by?: string
+          uploader_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_attachments_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_attachments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_comments: {
+        Row: {
+          author: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          is_ict: boolean
+          mentions: NonNullable<Json>
+          parent_id: string | null
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          is_ict?: boolean
+          mentions?: NonNullable<Json>
+          parent_id?: string | null
+          ticket_id: string
+        }
+        Update: {
+          author?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          is_ict?: boolean
+          mentions?: NonNullable<Json>
+          parent_id?: string | null
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_comments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_comments_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_ratings: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          rated_by: string
+          rating: number
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rated_by: string
+          rating: number
+          ticket_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          rated_by?: string
+          rating?: number
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_ratings_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: true
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_updates: {
+        Row: {
+          actor: string | null
+          actor_name: string
+          created_at: string
+          details: NonNullable<Json>
+          event: string
+          id: string
+          is_ict: boolean
+          note: string | null
+          status: string | null
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor?: string | null
+          actor_name?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          event: string
+          id?: string
+          is_ict?: boolean
+          note?: string | null
+          status?: string | null
+          ticket_id: string
+        }
+        Update: {
+          actor?: string | null
+          actor_name?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          event?: string
+          id?: string
+          is_ict?: boolean
+          note?: string | null
+          status?: string | null
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_updates_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tickets: {
         Row: {
+          assigned_name: string | null
           assigned_to: string | null
+          closed_at: string | null
           created_at: string | null
           created_by: string | null
           department_id: string | null
           description: string | null
           email: string | null
+          first_response_at: string | null
           history: NonNullable<Json>
           id: string
           issue_type: string | null
@@ -6224,19 +6415,26 @@ export type Database = {
           priority: string | null
           reported_by: string | null
           requester_name: string | null
+          resolution_summary: string | null
           resolved_at: string | null
+          service_group: string | null
+          started_at: string | null
           status: string | null
           subject: string | null
           ticket_number: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          assigned_name?: string | null
           assigned_to?: string | null
+          closed_at?: string | null
           created_at?: string | null
           created_by?: string | null
           department_id?: string | null
           description?: string | null
           email?: string | null
+          first_response_at?: string | null
           history?: NonNullable<Json>
           id?: string
           issue_type?: string | null
@@ -6244,18 +6442,25 @@ export type Database = {
           priority?: string | null
           reported_by?: string | null
           requester_name?: string | null
+          resolution_summary?: string | null
           resolved_at?: string | null
+          service_group?: string | null
+          started_at?: string | null
           status?: string | null
           subject?: string | null
           ticket_number?: string | null
+          updated_at?: string
         }
         Update: {
+          assigned_name?: string | null
           assigned_to?: string | null
+          closed_at?: string | null
           created_at?: string | null
           created_by?: string | null
           department_id?: string | null
           description?: string | null
           email?: string | null
+          first_response_at?: string | null
           history?: NonNullable<Json>
           id?: string
           issue_type?: string | null
@@ -6263,10 +6468,14 @@ export type Database = {
           priority?: string | null
           reported_by?: string | null
           requester_name?: string | null
+          resolution_summary?: string | null
           resolved_at?: string | null
+          service_group?: string | null
+          started_at?: string | null
           status?: string | null
           subject?: string | null
           ticket_number?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -7175,6 +7384,119 @@ export type Database = {
         }
         Relationships: []
       }
+      ticket_assignments: {
+        Row: {
+          assigned_by: string | null
+          assigned_by_name: string | null
+          created_at: string | null
+          id: string | null
+          note: string | null
+          technician_id: string | null
+          technician_name: string | null
+          ticket_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by?: string | null
+          assigned_by_name?: string | null
+          created_at?: string | null
+          id?: string | null
+          note?: string | null
+          technician_id?: never
+          technician_name?: never
+          ticket_id?: string | null
+        }
+        Update: {
+          assigned_by?: string | null
+          assigned_by_name?: string | null
+          created_at?: string | null
+          id?: string | null
+          note?: string | null
+          technician_id?: never
+          technician_name?: never
+          ticket_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_updates_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_audit_logs: {
+        Row: {
+          action: string | null
+          created_at: string | null
+          details: Json | null
+          id: number | null
+          ip_address: string | null
+          previous_details: Json | null
+          record_id: string | null
+          table_name: string | null
+          user_email: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: number | null
+          ip_address?: string | null
+          previous_details?: Json | null
+          record_id?: string | null
+          table_name?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string | null
+          created_at?: string | null
+          details?: Json | null
+          id?: number | null
+          ip_address?: string | null
+          previous_details?: Json | null
+          record_id?: string | null
+          table_name?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ticket_notifications: {
+        Row: {
+          body: string | null
+          created_at: string | null
+          event_key: string | null
+          id: string | null
+          read: boolean | null
+          title: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string | null
+          event_key?: string | null
+          id?: string | null
+          read?: boolean | null
+          title?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string | null
+          event_key?: string | null
+          id?: string | null
+          read?: boolean | null
+          title?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       act_on_leave: {
@@ -7336,8 +7658,14 @@ export type Database = {
         }[]
       }
       ict_file_access: { Args: { _path: string }; Returns: boolean }
+      ict_my_ticket_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       ict_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       ict_supervisor: { Args: { _officer: string }; Returns: boolean }
+      ict_ticket_action: {
+        Args: { _action: string; _id: string; _payload?: Json }
+        Returns: Json
+      }
+      ict_ticket_people: { Args: { _id: string }; Returns: Json }
       instructor_course_access: { Args: { _course: string }; Returns: boolean }
       instructor_material_reader: { Args: { _path: string }; Returns: boolean }
       instructor_roster: { Args: Record<PropertyKey, never>; Returns: Json }
