@@ -117,7 +117,8 @@ function SideNav({ onNav }: { onNav?: () => void }) {
 }
 
 function Notifications() {
-  const {session,roles}=useAuth();
+  const {session}=useAuth();
+  const [open, setOpen] = useState(false);
   const qc = useQueryClient();
   const { data } = useQuery({
     queryKey: ["notifications",session?.user.id],
@@ -132,7 +133,7 @@ function Notifications() {
     qc.invalidateQueries({ queryKey: ["notifications"] });
   };
   return (
-    <Popover onOpenChange={(o) => !o && markAll()}>
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) void markAll(); }}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5" />
@@ -140,14 +141,14 @@ function Notifications() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
-        <div className="px-4 py-2 border-b font-medium text-sm"><Link to={isPersonalAccount(roles)?"/my-activities":"/notifications"}>Notifications</Link></div>
+        <div className="px-4 py-2 border-b font-medium text-sm"><Link to="/notifications" onClick={() => setOpen(false)}>Notification Center</Link></div>
         <div className="max-h-80 overflow-auto">
           {(data ?? []).length === 0 && <p className="p-4 text-sm text-muted-foreground">No notifications yet.</p>}
           {(data ?? []).map((n) => (
-            <div key={n.id} className={`px-4 py-2 border-b text-sm ${n.read ? "" : "bg-accent/40"}`}>
+            <Link key={n.id} to="/notifications" onClick={() => setOpen(false)} className={`block px-4 py-2 border-b text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${n.read ? "" : "bg-accent/40"}`}>
               <div className="font-medium">{n.title}</div>
               <div className="text-muted-foreground text-xs">{n.body}</div>
-            </div>
+            </Link>
           ))}
         </div>
       </PopoverContent>

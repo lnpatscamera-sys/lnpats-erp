@@ -1,5 +1,9 @@
 # LNPATS ERP Roadmap
 
+## Current request — clickable notifications
+- [x] Link notification entries to Notification Center and permit personal roles to open it.
+- [x] Verify access tests (27 passed), signed-in notification clicks with browser-only practice data, and code checks.
+
 ## Current request — ICT ticket tracking for requesters
 - [x] Ticket statuses, timeline, comments, files, ratings and access rules in the database.
 - [x] My ICT Tickets page, ticket details with progress tracker, confirm/reopen, rating, dashboard summary.

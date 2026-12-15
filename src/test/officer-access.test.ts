@@ -24,7 +24,7 @@ beforeAll(async()=>{
  await db.exec(`set role authenticated;set test.uid='${me}';`);
 },30000);
 afterAll(()=>db.close());
-it('allows precisely the Officer workspace pages',()=>{expect(OFFICER_PATHS).toEqual(['/dashboard','/ict','/my-ict-tickets','/command','/equipment-request','/supplies','/manual','/classroom','/mail','/my-activities']);for(const path of OFFICER_PATHS)expect(canOpenOfficerPath(['officer'],path)).toBe(true)});
+it('allows precisely the Officer workspace pages',()=>{expect(OFFICER_PATHS).toEqual(['/dashboard','/ict','/my-ict-tickets','/command','/equipment-request','/supplies','/manual','/classroom','/mail','/my-activities','/notifications']);for(const path of OFFICER_PATHS)expect(canOpenOfficerPath(['officer'],path)).toBe(true)});
 it.each(['/hr','/finance','/procurement','/training','/audit','/officers','/organization','/security','/admin/users','/officers/other','/search','/inventory'])('blocks Officer direct URL %s',path=>expect(canOpenOfficerPath(['officer'],path)).toBe(false));
 it('retains privileges for explicitly assigned additional roles',()=>{expect(isPersonalAccount(['officer','hr_admin'])).toBe(false);expect(canOpenOfficerPath(['officer','system_admin'],'/hr')).toBe(true)});
 it.each(['supply_requests','daily_reports','tickets','officers'])('reads only own %s despite a permissive read policy',async table=>{const r=await db.query<{id:string}>(`select id from ${table}`);expect(r.rows.map(x=>x.id)).toEqual([me])});
@@ -35,3 +35,5 @@ it('allows own private files but blocks another officer file despite broad stora
 it('gives ICT Officer-only accounts the focused workspace',()=>{expect(canOpenOfficerPath(['officer','ict_officer'],'/ict')).toBe(true);expect(canOpenOfficerPath(['officer','ict_officer'],'/hr')).toBe(false);expect(canOpenOfficerPath(['ict_officer','ict_admin'],'/hr')).toBe(true)});
 import {it as it2,expect as expect2} from 'vitest';
 it2('ICT Officer-only accounts see only their own records',()=>{expect2(isPersonalAccount(['officer','ict_officer'])).toBe(true);expect2(isPersonalAccount(['ict_officer','ict_admin'])).toBe(false);});
+
+it.each([['officer'], ['officer','ict_officer'], ['officer','instructor']] as const)('allows %j to open their Notification Center', (...roles) => { expect(canOpenOfficerPath(roles, '/notifications')).toBe(true); });
