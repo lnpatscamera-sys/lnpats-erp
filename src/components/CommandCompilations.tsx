@@ -4,7 +4,9 @@ import type { Database, Json } from '@/integrations/supabase/types';
 import { liberiaDate } from '@/lib/command-rules';
 import { compilationAction, type ReportSummary } from '@/lib/command';
 import { summarizeDailyReports } from '@/lib/compilation.functions';
-import { exportPdf } from '@/lib/export';
+import { compilationDate, sourceSections, serializeSections, restoreSections, COMPILATION_HEADINGS, type CompilationSections, type CompilationSource } from '@/lib/compilation-format';
+import { compilationLines, exportCompilationPdf, exportCompilationWord, type CompilationDocument } from '@/lib/compilation-export';
+import { currentWriter, type ReportWriter } from '@/lib/letterhead';
 import { useAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { CommandExports, CommandFiles, CommandHistory, useCommandMutation } from './CommandShared';
+import { CommandFiles, CommandHistory, useCommandMutation } from './CommandShared';
 type Tables = Database['public']['Tables'];
 type Report = Tables['daily_reports']['Row'];
 type Compilation = Tables['compiled_reports']['Row'];
@@ -33,6 +35,8 @@ export function CommandCompilations({ reports, compilations, summary }: { report
   const [period, setPeriod] = useState('Sectional Report');
   const [signature, setSignature] = useState('');
   const [summaryText, setSummaryText] = useState('');
+  const [sections, setSections] = useState<CompilationSections>(['', '', '', '', '']);
+  const [writer, setWriter] = useState<ReportWriter>({ name: '', position: '', section: '', email: '', contact: '' });
   const [remarks, setRemarks] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -52,7 +56,7 @@ export function CommandCompilations({ reports, compilations, summary }: { report
   const statistics = { reports: chosen.length, officers: new Set(chosen.map(r => r.officer_id)).size, approved: chosen.filter(r => r.status === 'Approved').length, pending: chosen.filter(r => r.status === 'Pending').length, period: `${start} — ${end}` };
 
   function toggle(id: string, checked: boolean) { setSelected(s => checked ? [...s, id] : s.filter(x => x !== id)); }
-  function openPreview() { if (!chosen.length) { toast.error('Unable to compile. No reports available or reporting chain not configured.'); return; } setPreview(true); }
+  async function openPreview() { if (!chosen.length) { toast.error('Unable to compile. No reports available or reporting chain not configured.'); return; } setSections(sourceSections(chosen)); setSummaryText(''); setTitle('Daily Activities Report'); const author = await currentWriter().catch(() => null); if (author) { setWriter(author); setSignature(author.name); } setPreview(true); }
   async function generateSummary() {
     setAiBusy(true);
     try {
@@ -63,7 +67,7 @@ export function CommandCompilations({ reports, compilations, summary }: { report
   }
   function submit() {
     void run(async () => {
-      const payload = { title, period, start_date: start, end_date: end, source_ids: selected, comments: remarks, remarks, signature, summary: summaryText, statistics } as unknown as Json;
+      const payload = { title, period, start_date: start, end_date: end, source_ids: selected, comments: remarks, remarks, signature, summary: serializeSections([summaryText, sections[1], sections[2], sections[3], sections[4]]), statistics } as unknown as Json;
       const r = await supabase.rpc('compile_daily_reports', { _payload: payload });
       if (r.error) throw r.error;
     }, () => { setSelected([]); setPreview(false); setTitle(''); setSignature(''); setSummaryText(''); setRemarks(''); });
@@ -71,10 +75,15 @@ export function CommandCompilations({ reports, compilations, summary }: { report
   function act(id: string, action: string) {
     void run(async () => { await compilationAction(id, action, { note: notes[id] ?? '' }); }, () => setNotes(n => ({ ...n, [id]: '' })));
   }
-  function exportPackage(c: Compilation) {
-    const snapshots = Array.isArray(c.source_snapshots) ? c.source_snapshots : [];
-    const rows = snapshots.flatMap(r => r && typeof r === 'object' && !Array.isArray(r) ? [{ Officer: r['employee_name'], 'Service No.': r['employee_number'], Date: r['report_date'], Duty: r['duty_assignment'], Activities: r['activities'], Completed: r['tasks_completed'], Challenges: r['challenges'], Recommendations: r['recommendations'], Signature: r['signature'] }] : []);
-    exportPdf(`${c.report_number} — ${c.title}`, [{ 'Executive Summary': c.summary ?? '', 'Supervisor Remarks': c.remarks ?? c.comments ?? '', Signature: c.signature, Reports: c.source_ids.length }, ...rows]);
+  const draftDocument: CompilationDocument = { date: compilationDate(start, end), officers: statistics.officers, sources: chosen.length, reference: 'Assigned on submission', writer: { ...writer, name: signature || writer.name || 'Not recorded' }, sections: [summaryText, sections[1], sections[2], sections[3], sections[4]], remarks };
+  async function download(d: CompilationDocument, kind: 'pdf' | 'word') {
+    try { await (kind === 'pdf' ? exportCompilationPdf(d) : exportCompilationWord(d)); } catch { toast.error('The compiled report could not be exported. Please try again.'); }
+  }
+  async function exportPackage(c: Compilation, kind: 'pdf' | 'word' = 'pdf') {
+    const snapshots = (Array.isArray(c.source_snapshots) ? c.source_snapshots : []).filter((r): r is { [key: string]: Json | undefined } => !!r && typeof r === 'object' && !Array.isArray(r));
+    const sources: CompilationSource[] = snapshots.map(r => ({ employee_name: String(r['employee_name'] ?? ''), employee_number: String(r['employee_number'] ?? ''), duty_assignment: String(r['duty_assignment'] ?? ''), activities: String(r['activities'] ?? ''), tasks_completed: String(r['tasks_completed'] ?? ''), challenges: String(r['challenges'] ?? ''), recommendations: String(r['recommendations'] ?? '') }));
+    const { data: author } = await supabase.from('officers').select('position,official_email,phone,sections!officers_section_id_fkey(name)').eq('user_id', c.created_by).maybeSingle();
+    await download({ date: compilationDate(c.start_date, c.end_date), officers: new Set(snapshots.map(r => r['officer_id'] ?? r['employee_number'] ?? r['employee_name'])).size, sources: c.source_ids.length, reference: c.report_number, writer: { name: c.signature || 'Not recorded', position: author?.position ?? '', section: author?.sections?.name ?? '', email: author?.official_email ?? '', contact: author?.phone ?? '' }, sections: restoreSections(c.summary, sources), remarks: c.remarks ?? c.comments ?? '' }, kind);
   }
 
   return <section className="space-y-6">
@@ -107,8 +116,10 @@ export function CommandCompilations({ reports, compilations, summary }: { report
           <div><Label htmlFor="compile-period">Report type</Label><select id="compile-period" value={period} onChange={e => setPeriod(e.target.value)} className="h-9 w-full border rounded-md bg-background px-2 text-sm">{['Sectional Report', 'Departmental Report', 'Daily Headquarters Report', 'Weekly Summary', 'Monthly Summary'].map(t => <option key={t}>{t}</option>)}</select></div>
           <div><Label htmlFor="compile-sign">Electronic signature — full name</Label><Input id="compile-sign" value={signature} onChange={e => setSignature(e.target.value)} required /></div>
         </div>
-        <Tabs defaultValue="summary">
-          <TabsList className="flex-wrap h-auto"><TabsTrigger value="summary">Executive Summary</TabsTrigger><TabsTrigger value="stats">Statistics</TabsTrigger><TabsTrigger value="reports">Officer Reports</TabsTrigger><TabsTrigger value="remarks">Supervisor Remarks</TabsTrigger><TabsTrigger value="files">Attachments</TabsTrigger></TabsList>
+        <Tabs defaultValue="document">
+          <TabsList className="flex-wrap h-auto"><TabsTrigger value="document">Report Preview</TabsTrigger><TabsTrigger value="summary">Executive Summary</TabsTrigger><TabsTrigger value="body">Report Sections</TabsTrigger><TabsTrigger value="stats">Statistics</TabsTrigger><TabsTrigger value="reports">Officer Reports</TabsTrigger><TabsTrigger value="remarks">Supervisor Remarks</TabsTrigger><TabsTrigger value="files">Attachments</TabsTrigger></TabsList>
+          <TabsContent value="document"><article aria-label="Compiled daily activities report" className="border p-6 font-serif text-sm whitespace-pre-wrap space-y-2">{compilationLines(draftDocument).map((line, i) => COMPILATION_HEADINGS.includes(line as typeof COMPILATION_HEADINGS[number]) ? <h3 key={i} className="font-bold text-base pt-3">{line}</h3> : <p key={i} className={i < 2 ? 'text-center font-bold' : ''}>{line || '\u00a0'}</p>)}</article></TabsContent>
+          <TabsContent value="body" className="space-y-4"><p className="text-sm text-muted-foreground">Place source activities and challenges under the appropriate headings. Complete the conclusion before submitting.</p>{COMPILATION_HEADINGS.slice(1).map((heading, i) => <div key={heading}><Label htmlFor={`compile-section-${i}`}>{heading}</Label><Textarea id={`compile-section-${i}`} rows={10} value={sections[i + 1] ?? ''} onChange={e => setSections(old => old.map((v, n) => n === i + 1 ? e.target.value : v) as CompilationSections)} /></div>)}</TabsContent>
           <TabsContent value="summary" className="space-y-2">
             <Button type="button" variant="outline" disabled={aiBusy} onClick={() => void generateSummary()}>{aiBusy ? 'Generating…' : 'Generate AI summary'}</Button>
             <Textarea aria-label="Executive summary" rows={12} value={summaryText} onChange={e => setSummaryText(e.target.value)} placeholder="Operational, administrative, logistics, ICT and welfare highlights…" />
@@ -120,7 +131,7 @@ export function CommandCompilations({ reports, compilations, summary }: { report
         </Tabs>
         <div className="flex flex-wrap gap-2 justify-end">
           <Button variant="outline" onClick={() => setPreview(false)}>Cancel</Button>
-          <Button variant="outline" onClick={() => exportPdf(title || 'Compiled daily report', [{ 'Executive Summary': summaryText, 'Supervisor Remarks': remarks, Signature: signature, ...statistics }, ...chosen.map(r => ({ Officer: r.employee_name, 'Service No.': r.employee_number, Date: r.report_date, Activities: r.activities, Signature: r.signature }))])}>Export PDF</Button>
+          <Button variant="outline" onClick={() => void download(draftDocument, 'pdf')}>Export PDF</Button><Button variant="outline" onClick={() => void download(draftDocument, 'word')}>Export Word</Button>
           <Button disabled={busy || !title.trim() || !signature.trim()} onClick={submit}>Submit upward</Button>
         </div>
       </DialogContent>
@@ -135,7 +146,7 @@ export function CommandCompilations({ reports, compilations, summary }: { report
         return <article key={c.id} className="border rounded-md p-4 space-y-3">
           <div className="flex justify-between gap-3 flex-wrap">
             <div><h3 className="font-semibold">{c.title}</h3><p className="text-xs text-muted-foreground">{c.report_number} · {c.period} · {c.start_date} — {c.end_date}</p></div>
-            <div className="flex items-start gap-2"><Badge variant={statusTone(c.status)}>{c.status}</Badge><CommandExports title={c.title} rows={[{ Summary: c.summary, Remarks: c.remarks ?? c.comments, Signature: c.signature, Sources: c.source_ids.length }, ...rows]} /><Button variant="outline" onClick={() => exportPackage(c)}>PDF package</Button></div>
+            <div className="flex items-start gap-2"><Badge variant={statusTone(c.status)}>{c.status}</Badge><Button variant="outline" onClick={() => void exportPackage(c, 'word')}>Word</Button><Button variant="outline" onClick={() => void exportPackage(c)}>PDF package</Button></div>
           </div>
           {c.summary && <div><p className="text-xs text-muted-foreground">Executive summary</p><p className="whitespace-pre-wrap text-sm">{c.summary}</p></div>}
           {(c.remarks ?? c.comments) && <div><p className="text-xs text-muted-foreground">Supervisor remarks</p><p className="whitespace-pre-wrap text-sm">{c.remarks ?? c.comments}</p></div>}

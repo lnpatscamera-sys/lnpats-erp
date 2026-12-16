@@ -1,5 +1,9 @@
 # LNPATS ERP Roadmap
 
+## Current request — compilation document format
+- [x] Match the uploaded five-section narrative in preview, PDF and Word; preserve source snapshots and approvals.
+- [x] Nine format/workflow tests passed; signed-in preview and PDF/Word downloads verified without submitting; PDF pages visually checked and author-block splitting corrected; code checks passed.
+
 ## Current request — clickable notifications
 - [x] Make center rows open known related work areas, with details for unmapped or inaccessible alerts.
 - [x] Verify destination/access tests (39 passed), five signed-in browser checks using browser-only practice notifications, and code checks.

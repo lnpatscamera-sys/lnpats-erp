@@ -5,3 +5,5 @@
 - HR post handover uses handoverPost: departing officer keeps dossier, sign-in is banned and extra roles removed; incoming officer gets the post and own login with must_change_password. Why: actions stay attributable to real people.
 - Role changes go only through hr_change_role / decide_role_change (immutable role_history); sensitive/protected role lists and approvers are mirrored in role-management.ts, whose MODULES map drives menu visibility and the AppShell page gate. Roles stay in the canonical user_roles enum, with no separate roles/permissions tables. Why: one audited path, no parallel permission state.
 - Bell and personal-area notifications link to /notifications; center rows use notificationDestination for known, role-accessible ERP areas and otherwise show message details. Why: actionable legacy alerts without unsafe URLs or widened access.
+
+- Compilations serialize the five-section narrative in the existing summary field; compilation-format and compilation-export share the uploaded report layout for preview, PDF and Word, while source snapshots and approval RPCs stay unchanged. Why: one consistent document without parallel workflow state.
