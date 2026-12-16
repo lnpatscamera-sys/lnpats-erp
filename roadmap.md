@@ -1,5 +1,10 @@
 # LNPATS ERP Roadmap
 
+## Current request — receipt-only manual stock changes
+- [x] Keep Logistics receipts available; block manual issues and downward reconciliations in the database.
+- [x] Update inventory, receipts, movement and issue screens; preserve approved collection and total-preserving transfers.
+- [x] All 31 stock/supply/procurement tests passed; live database safeguards confirmed, four signed-in screens checked without changing live stock, and code checks passed.
+
 ## Current request — compilation document format
 - [x] Match the uploaded five-section narrative in preview, PDF and Word; preserve source snapshots and approvals.
 - [x] Nine format/workflow tests passed; signed-in preview and PDF/Word downloads verified without submitting; PDF pages visually checked and author-block splitting corrected; code checks passed.

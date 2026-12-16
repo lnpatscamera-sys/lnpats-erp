@@ -31,7 +31,7 @@ beforeAll(async () => {
     CREATE FUNCTION audit_trigger() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO audit_logs VALUES(TG_TABLE_NAME,jsonb_build_object('old',to_jsonb(OLD),'new',to_jsonb(NEW))); RETURN NEW; END $$;
     CREATE TRIGGER audit_inventory AFTER UPDATE ON inventory_items FOR EACH ROW EXECUTE FUNCTION audit_trigger();
   `);
-  for (const path of ["0008_stage_logistics_records.sql", "0009_automatic_inventory_posting.sql", "0010_stock_movement_reconciliation_details.sql", "0011_isolate_stock_issue_validation.sql", "0013_inventory_warehouses_costs_transfers.sql", "0014_warehouse_count_posting.sql"]) {
+  for (const path of ["0008_stage_logistics_records.sql", "0009_automatic_inventory_posting.sql", "0010_stock_movement_reconciliation_details.sql", "0011_isolate_stock_issue_validation.sql", "0013_inventory_warehouses_costs_transfers.sql", "0014_warehouse_count_posting.sql", "0071_block_manual_stock_subtraction.sql"]) {
     await db.exec(readFileSync(`drizzle/migrations/${path}`, "utf8"));
   }
   await db.exec(`INSERT INTO profiles VALUES('${actor}','test'); SELECT set_config('test.actor','${actor}',false);`);
@@ -68,8 +68,10 @@ describe("automatic stock posting", () => {
     const wh = '40000000-0000-4000-8000-000000000001';
     await db.query('insert into warehouses(id,name) values($1,$2)', [wh,'Main']);
     await db.query('select transfer_inventory($1,$2,null,$3,4,$4)', [request,item,wh,'Move']);
-    await db.query('insert into stock_reconciliation(item_id,warehouse_id,counted_quantity,reason) values($1,$2,2,$3)',[item,wh,'Count']);
-    expect(await balance()).toBe(8);
+    await expect(db.query('insert into stock_reconciliation(item_id,warehouse_id,counted_quantity,reason) values($1,$2,2,$3)',[item,wh,'Count'])).rejects.toThrow('cannot reduce stock');
+    expect(await balance()).toBe(10);
+    await db.query('insert into stock_reconciliation(item_id,warehouse_id,counted_quantity,reason) values($1,$2,5,$3)',[item,wh,'Count']);
+    expect(await balance()).toBe(11);
     expect((await db.query<{quantity:number}>('select quantity from warehouse_stock where warehouse_id is null')).rows[0]?.quantity).toBe(6);
   });
   it('transfers reject unauthorized staff and source shortages', async () => {
@@ -87,19 +89,31 @@ describe("automatic stock posting", () => {
     expect(movement).toEqual({quantity:5,balance_before:10,balance_after:15,actor_id:actor});
     expect((await db.query<{table_name:string}>("select table_name from audit_logs")).rows.map(r=>r.table_name)).toEqual(expect.arrayContaining(["inventory_items","store_receipts","inventory_movements"]));
   });
-  it("issue subtracts quantity", async () => {
-    await db.query("insert into store_issues(item_id,quantity) values($1,3)",[item]);
-    expect(await balance()).toBe(7);
-    expect((await db.query<{quantity:number}>("select quantity from inventory_movements")).rows[0]?.quantity).toBe(-3);
+  it("blocks manual issues without changing stock or history", async () => {
+    await expect(db.query("insert into store_issues(item_id,quantity) values($1,3)",[item])).rejects.toThrow('Manual stock subtraction is not allowed');
+    expect(await balance()).toBe(10);
+    expect((await db.query<{n:number}>("select count(*)::int as n from inventory_movements")).rows[0]?.n).toBe(0);
+    expect((await db.query<{allowed:boolean}>("select has_table_privilege('authenticated','store_issues','INSERT') as allowed")).rows[0]?.allowed).toBe(false);
   });
-  it("reconciliation uses locked actual stock and records the count variance", async () => {
-    await db.query("insert into stock_reconciliation(item_id,system_quantity,counted_quantity,reason) values($1,999,4,'Count correction')",[item]);
-    expect(await balance()).toBe(4);
-    expect((await db.query("select system_quantity,variance from stock_reconciliation")).rows[0]).toEqual({system_quantity:10,variance:-6});
-    expect((await db.query("select quantity,remarks from inventory_movements")).rows[0]).toEqual({quantity:-6,remarks:"Count correction"});
+  it("blocks downward reconciliation even with a fabricated system quantity", async () => {
+    await expect(db.query("insert into stock_reconciliation(item_id,system_quantity,counted_quantity,reason) values($1,999,4,'Count correction')",[item])).rejects.toThrow('cannot reduce stock');
+    expect(await balance()).toBe(10);
+    expect((await db.query<{n:number}>("select count(*)::int as n from inventory_movements")).rows[0]?.n).toBe(0);
   });
-  it("shortages roll back the source, balance and movement", async () => {
-    await expect(db.query("insert into store_issues(item_id,quantity) values($1,11)",[item])).rejects.toThrow("Insufficient stock");
+  it("permits equal and upward counts using the locked actual stock", async () => {
+    await db.query("insert into stock_reconciliation(item_id,system_quantity,counted_quantity,reason) values($1,999,10,'Verified count')",[item]);
+    expect(await balance()).toBe(10);
+    await db.query("insert into stock_reconciliation(item_id,system_quantity,counted_quantity,reason) values($1,999,12,'Count correction')",[item]);
+    expect(await balance()).toBe(12);
+    expect((await db.query("select system_quantity,variance from stock_reconciliation where counted_quantity=12")).rows[0]).toEqual({system_quantity:10,variance:2});
+  });
+  it("rejects forged issue references that are not approved collections", async () => {
+    await db.query("insert into supply_requests(id,item_id,quantity,stage,approval_status,collection_status) values($1,$2,3,7,'Approved','Ready for Collection')",[request,item]);
+    await expect(db.query("insert into store_issues(item_id,quantity,request_id) values($1,3,$2)",[item,request])).rejects.toThrow('must match an approved collection');
+    expect(await balance()).toBe(10);
+  });
+  it("manual oversized issues are blocked before any deduction", async () => {
+    await expect(db.query("insert into store_issues(item_id,quantity) values($1,11)",[item])).rejects.toThrow("Manual stock subtraction is not allowed");
     expect(await balance()).toBe(10);
     expect((await db.query<{n:number}>("select count(*)::int as n from inventory_movements")).rows[0]?.n).toBe(0);
   });

@@ -498,6 +498,13 @@
       "when": 1797356271054,
       "tag": "0070_multiple_daily_reports_per_day",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797425235504,
+      "tag": "0071_block_manual_stock_subtraction",
+      "breakpoints": true
     }
   ]
 }

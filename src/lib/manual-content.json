@@ -156,7 +156,7 @@
    "Export the list to PDF or Excel."
   ],
   "tips": [
-   "Quantities change only through receipts, issues, transfers and reconciliations — never by editing."
+   "Add received goods through receipts. Manual subtraction and downward warehouse counts are blocked; approved supply collection deducts stock automatically. Transfers preserve total stock."
   ]
  },
  {
@@ -167,7 +167,7 @@
   "intro": "Every change to stock is logged as a movement linked to its source document.",
   "steps": [
    "Store Receipts: record goods coming in.",
-   "Store Issues: record goods going out; shortages are refused.",
+   "Store Issues: view automatic deductions from approved supply collection; manual issues are not allowed.",
    "Stock Movements: review the full history, including reconciliation adjustments.",
    "Use the AI discrepancy analyser on an item to get suggested causes for a stock difference — it only advises and never changes stock."
   ],

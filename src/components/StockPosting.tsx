@@ -13,8 +13,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { warehouseOptions, refreshInventory, warehouseName } from '@/lib/inventory';
 import { liberiaDateTime } from '@/lib/time';
 
-type Item = { id: string; name: string; code: string; quantity: number; unit: string };
-type Mode = "Receipt" | "Issue" | "Reconciliation";
+type Item = { id: string; name: string; code: string; quantity: number; unit: string; warehouse_id?: string | null };
+type Mode = "Receipt" | "Reconciliation";
 
 export function StockPosting({ items, initialMode = "Receipt", showHistory = true }: { items: Item[]; initialMode?: Mode; showHistory?: boolean }) {
   const { hasAny } = useAuth();
@@ -38,6 +38,8 @@ export function StockPosting({ items, initialMode = "Receipt", showHistory = tru
     },
   });
   const selected = items.find(i => i.id === itemId);
+  const selectedWarehouse = warehouseId === 'default' ? selected?.warehouse_id ?? null : warehouseId || null;
+  const warehouseQuantity = warehouseData?.stock.find(s => s.item_id === itemId && s.warehouse_id === selectedWarehouse)?.quantity ?? 0;
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || !selected) return;
@@ -47,13 +49,14 @@ export function StockPosting({ items, initialMode = "Receipt", showHistory = tru
     if (!Number.isInteger(quantity) || quantity < (mode === "Reconciliation" ? 0 : 1)) {
       toast.error("Enter a valid whole quantity"); return;
     }
+    if (mode === "Reconciliation" && (!warehouseData || quantity < warehouseQuantity)) {
+      toast.error("A warehouse count cannot reduce stock. Stock is deducted only through approved supply collection."); return;
+    }
     setBusy(true);
     try {
       const result = mode === "Receipt"
         ? await supabase.from("store_receipts").insert({ id: entryId, item_id: selected.id, quantity, ...warehouse, receipt_number: values.reference || null, remarks: values.reason })
-        : mode === "Issue"
-          ? await supabase.from("store_issues").insert({ id: entryId, item_id: selected.id, quantity, ...warehouse, issue_number: values.reference || null, remarks: values.reason })
-          : await supabase.from("stock_reconciliation").insert({ id: entryId, item_id: selected.id, counted_quantity: quantity, ...warehouse, reconciliation_number: values.reference || null, reason: values.reason });
+        : await supabase.from("stock_reconciliation").insert({ id: entryId, item_id: selected.id, counted_quantity: quantity, ...warehouse, reconciliation_number: values.reference || null, reason: values.reason });
       if (result.error) throw result.error;
       await refreshInventory(qc);
       setOpen(false);
@@ -68,21 +71,23 @@ export function StockPosting({ items, initialMode = "Receipt", showHistory = tru
       <h2 className="text-lg font-semibold">{showHistory ? "Stock movements" : "Stock posting"}</h2>
       {canPost && <Button onClick={() => { setEntryId(crypto.randomUUID()); setItemId(""); setWarehouseId('default'); setOpen(true); }}>Record stock entry</Button>}
     </div>
+    <p className="text-sm text-muted-foreground mb-4">Add received goods using Receipt. Manual stock subtraction is not allowed; approved supply collection deducts stock automatically.</p>
     <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
       <DialogContent><DialogHeader><DialogTitle>Record stock entry</DialogTitle></DialogHeader>
         <Tabs value={mode} onValueChange={v => { if (!busy) { setMode(v as Mode); setEntryId(crypto.randomUUID()); } }}>
-          <TabsList className="w-full"><TabsTrigger value="Receipt">Receipt</TabsTrigger><TabsTrigger value="Issue">Issue</TabsTrigger><TabsTrigger value="Reconciliation">Reconciliation</TabsTrigger></TabsList>
+          <TabsList className="w-full"><TabsTrigger value="Receipt">Receipt</TabsTrigger><TabsTrigger value="Reconciliation">Reconciliation</TabsTrigger></TabsList>
         </Tabs>
         <form onSubmit={submit} className="space-y-4" key={mode}>
           <div className="space-y-1"><Label htmlFor="stock-item">Item</Label><select id="stock-item" name="item_id" value={itemId} onChange={e => setItemId(e.target.value)} required disabled={busy} className="w-full h-9 rounded-md border bg-background px-2 text-sm"><option value="">Select item…</option>{items.map(i => <option key={i.id} value={i.id}>{i.code} · {i.name}</option>)}</select></div>
           {selected && <p className="text-sm text-muted-foreground">Current stock: {selected.quantity} {selected.unit}</p>}
           <div className="space-y-1"><Label htmlFor="stock-warehouse">Warehouse</Label><select id="stock-warehouse" value={warehouseId} onChange={e => setWarehouseId(e.target.value)} disabled={busy} className="w-full h-9 rounded-md border bg-background px-2 text-sm"><option value="default">Item default warehouse</option><option value="">Unallocated</option>{warehouseData?.warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select></div>
+          {mode === "Reconciliation" && <p className="text-sm text-muted-foreground">{warehouseData ? `Selected warehouse stock: ${warehouseQuantity} ${selected?.unit ?? ''}. The count cannot be lower than this balance.` : 'Loading warehouse stock…'}</p>}
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1"><Label htmlFor="stock-quantity">{mode === "Reconciliation" ? "Warehouse counted quantity" : "Quantity"}</Label><Input id="stock-quantity" name="quantity" type="number" step="1" min={mode === "Reconciliation" ? 0 : 1} required disabled={busy} /></div>
+            <div className="space-y-1"><Label htmlFor="stock-quantity">{mode === "Reconciliation" ? "Warehouse counted quantity" : "Quantity"}</Label><Input id="stock-quantity" name="quantity" type="number" step="1" min={mode === "Reconciliation" ? warehouseQuantity : 1} required disabled={busy} /></div>
             <div className="space-y-1"><Label htmlFor="stock-reference">Reference</Label><Input id="stock-reference" name="reference" disabled={busy} /></div>
           </div>
           <div className="space-y-1"><Label htmlFor="stock-reason">Reason / remarks</Label><Input id="stock-reason" name="reason" required disabled={busy} /></div>
-          <Button type="submit" className="w-full" disabled={busy || !selected}>{busy ? "Saving…" : "Save stock entry"}</Button>
+          <Button type="submit" className="w-full" disabled={busy || !selected || (mode === "Reconciliation" && !warehouseData)}>{busy ? "Saving…" : "Save stock entry"}</Button>
         </form>
       </DialogContent>
     </Dialog>
