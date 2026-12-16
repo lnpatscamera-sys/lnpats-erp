@@ -1,6 +1,8 @@
 # LNPATS ERP Roadmap
 
 ## Current request — clickable notifications
+- [x] Make center rows open known related work areas, with details for unmapped or inaccessible alerts.
+- [x] Verify destination/access tests (39 passed), five signed-in browser checks using browser-only practice notifications, and code checks.
 - [x] Link notification entries to Notification Center and permit personal roles to open it.
 - [x] Verify access tests (27 passed), signed-in notification clicks with browser-only practice data, and code checks.
 
