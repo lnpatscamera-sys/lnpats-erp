@@ -1,5 +1,9 @@
 # LNPATS ERP Roadmap
 
+## Current request — Logistics dashboard stock shortcuts
+- [x] Add receipt and stock-level shortcuts with a Logistics quick-actions card, keeping stock posting safeguards unchanged.
+- [x] Verified receipt entry, inventory balances and stock overview in the signed-in preview using browser-only role simulation; Commandant view-only shortcuts and absence for Officer checked. No live stock changed; code checks passed.
+
 ## Current request — receipt-only manual stock changes
 - [x] Keep Logistics receipts available; block manual issues and downward reconciliations in the database.
 - [x] Update inventory, receipts, movement and issue screens; preserve approved collection and total-preserving transfers.

@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Users, CalendarDays, PackageSearch, AlertTriangle, Mail } from "lucide-react";
+import { Users, CalendarDays, PackageSearch, PackagePlus, Warehouse, AlertTriangle, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader, StatusBadge } from "@/components/AppShell";
@@ -109,6 +109,16 @@ function CommandDashboard() {
         subtitle="Live overview of the Academy — updates automatically"
         actions={
           <>
+            {hasAny(['storekeeper']) && (
+              <Button asChild>
+                <Link to="/receipts"><PackagePlus className="h-4 w-4" />Add Stock</Link>
+              </Button>
+            )}
+            {hasAny(['storekeeper', 'commandant']) && (
+              <Button asChild variant="outline">
+                <Link to="/inventory"><Warehouse className="h-4 w-4" />View Stock Level</Link>
+              </Button>
+            )}
             <Button asChild>
               <Link to="/command">Daily Report</Link>
             </Button>
@@ -144,6 +154,27 @@ function CommandDashboard() {
           </>
         }
       />
+      {hasAny(['storekeeper', 'commandant']) && (
+        <Card className="mb-5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Warehouse className="h-5 w-5" />Logistics & Warehouse Operations</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">View item balances and warehouse locations. Logistics can add received goods; stock deductions happen only through approved supply collection.</p>
+            <div className="grid grid-cols-3 gap-3 text-sm">
+              <div><span className="block text-muted-foreground">Catalog items</span><strong className="text-xl">{data.inv.length}</strong></div>
+              <div><span className="block text-muted-foreground">Low stock alerts</span><strong className="text-xl">{lowStock.length}</strong></div>
+              <div><span className="block text-muted-foreground">Out of stock</span><strong className="text-xl">{data.inv.filter(i => !i.is_asset && i.quantity === 0).length}</strong></div>
+            </div>
+            <nav aria-label="Logistics quick actions" className="flex flex-wrap gap-2">
+              {hasAny(['storekeeper']) && <Button asChild><Link to="/receipts"><PackagePlus className="h-4 w-4" />Receive & Add Stock</Link></Button>}
+              <Button asChild variant="outline"><Link to="/inventory">View Stock Levels & Warehouses</Link></Button>
+              <Button asChild variant="outline"><Link to="/command-inventory">Stock Overview</Link></Button>
+              {hasAny(['storekeeper']) && <Button asChild variant="outline"><Link to="/supplies">Supply Collections</Link></Button>}
+            </nav>
+          </CardContent>
+        </Card>
+      )}
       <nav aria-label="Your areas" className="no-print mb-5 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Your areas:</span>
         {MODULES.filter((m) => m.path !== "/dashboard" && canOpenModule(roles, m.path)).map((m) => (
