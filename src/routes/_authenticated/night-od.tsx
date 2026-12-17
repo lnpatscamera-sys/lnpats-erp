@@ -159,7 +159,8 @@ function Roster({ canEdit, showReports, today, onView }: { canEdit: boolean; sho
                     {showReports && <TableCell>{report ? `${report.total_male} male · ${report.total_female} female · ${report.total_sick_call} sick call · ${report.total_on_pass} on pass` : <span className="text-muted-foreground">{d.duty_date < today ? "No report" : "Awaiting"}</span>}</TableCell>}
                     <TableCell className="text-right whitespace-nowrap">
                       {report && <Button size="sm" variant="outline" onClick={() => onView(report)}>View report</Button>}
-                      {canEdit && !report && d.duty_date >= today && <Button size="sm" variant="ghost" onClick={() => void remove(d)}>Remove</Button>}
+                      {!report && d.reported && <span className="text-xs text-muted-foreground">Report submitted</span>}
+                      {canEdit && !report && !d.reported && d.duty_date >= today && <Button size="sm" variant="ghost" onClick={() => void remove(d)}>Remove</Button>}
                     </TableCell>
                   </TableRow>
                 );

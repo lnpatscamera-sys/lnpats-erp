@@ -3854,6 +3854,7 @@ export type Database = {
           officer_id: string
           officer_name: string
           officer_rank: string | null
+          reported: boolean
         }
         ComputedFields: never
         Insert: {
@@ -3865,6 +3866,7 @@ export type Database = {
           officer_id: string
           officer_name: string
           officer_rank?: string | null
+          reported?: boolean
         }
         Update: {
           assigned_by?: string
@@ -3875,6 +3877,7 @@ export type Database = {
           officer_id?: string
           officer_name?: string
           officer_rank?: string | null
+          reported?: boolean
         }
         Relationships: [
           {

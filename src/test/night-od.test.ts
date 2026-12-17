@@ -50,11 +50,12 @@ describe('Night OD database rules', () => {
       CREATE TABLE officers(id uuid PRIMARY KEY, user_id uuid, full_name text, rank text, employment_status text, created_at timestamptz DEFAULT now());
       CREATE TABLE reporting_lines(kind text, office_id uuid, officer_id uuid);
       CREATE TABLE notifications(user_id uuid, title text, body text, event_key text);
-      CREATE TABLE audit_logs(table_name text, action text);
+      CREATE TABLE audit_logs(user_id uuid, user_email text, action text, table_name text, record_id text, details jsonb, previous_details jsonb, ip_address text);
+      CREATE TABLE profiles(id uuid, email text);
       CREATE FUNCTION has_any_role(_u uuid, _r app_role[]) RETURNS boolean LANGUAGE sql SECURITY DEFINER AS $$ SELECT EXISTS(SELECT 1 FROM user_roles WHERE user_id=_u AND (role=ANY(_r) OR role='system_admin')) $$;
       CREATE FUNCTION hr_staff() RETURNS boolean LANGUAGE sql AS $$ SELECT has_any_role(auth.uid(),ARRAY['hr_admin','hr_officer']::app_role[]) $$;
       CREATE FUNCTION command_notify(_user uuid,_title text,_body text,_key text) RETURNS void LANGUAGE sql AS $$ INSERT INTO notifications VALUES(_user,_title,_body,_key) $$;
-      CREATE FUNCTION audit_trigger() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO audit_logs VALUES(TG_TABLE_NAME,TG_OP); RETURN coalesce(NEW,OLD); END $$;
+      CREATE FUNCTION audit_trigger() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO audit_logs(table_name,action) VALUES(TG_TABLE_NAME,TG_OP); RETURN coalesce(NEW,OLD); END $$;
       INSERT INTO user_roles VALUES('${hr}','hr_officer'),('${od}','officer'),('${other}','officer'),('${a6}','officer');
       INSERT INTO offices VALUES('${office}','Assistant Commissioner for Administration');
       INSERT INTO officers(id,user_id,full_name,rank,employment_status) VALUES('${hr}','${hr}','HR Officer','Inspector','Active'),('${od}','${od}','Night Officer','Sergeant','Active'),('${other}','${other}','Other Officer','Corporal','Active'),('${a6}','${a6}','A Six','ACP','Active');
@@ -62,6 +63,7 @@ describe('Night OD database rules', () => {
     `);
     await db.exec(readFileSync('drizzle/migrations/0074_night_od_roster_and_reports.sql', 'utf8'));
     await db.exec(readFileSync('drizzle/migrations/0075_night_od_responses.sql', 'utf8'));
+    await db.exec(readFileSync('drizzle/migrations/0076_night_od_report_audit_privacy.sql', 'utf8'));
     await db.exec('GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;');
   }, 30000);
   afterAll(() => db.close());
@@ -94,6 +96,10 @@ describe('Night OD database rules', () => {
     const r = (await db.query<{ total_male: number; total_female: number; total_sick_call: number; total_on_pass: number; incidents: string; sick_call_response: string; incident_response: string }>(`SELECT total_male,total_female,total_sick_call,total_on_pass,incidents,sick_call_response,incident_response FROM night_od_reports WHERE roster_id=$1`, [tonight])).rows[0];
     expect(r).toEqual({ total_male: 58, total_female: 22, total_sick_call: 2, total_on_pass: 4, incidents: 'Recruit fainted at 02:00; taken to clinic', sick_call_response: 'Taken to the clinic', incident_response: 'Reported to the duty commander' });
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good)])).rejects.toThrow(/already submitted/);
+    const audit = (await db.query<{ details: Record<string, unknown> }>(`SELECT details FROM audit_logs WHERE table_name='night_od_reports'`)).rows;
+    expect(audit.length).toBe(2);
+    for (const a of audit) expect(Object.keys(a.details).sort()).toEqual(['duty_date', 'id', 'officer_id', 'roster_id', 'submitted_at', 'submitted_by']);
+    expect((await db.query<{ reported: boolean }>(`SELECT reported FROM night_od_roster WHERE id=$1`, [tonight])).rows[0]?.reported).toBe(true);
     expect((await db.query(`SELECT 1 FROM notifications WHERE user_id='${a6}' AND title='Night OD report received'`)).rows).toHaveLength(2);
     await as(hr);
     await expect(db.query(`SELECT night_od_remove($1)`, [tonight])).rejects.toThrow(/cannot be removed/);
