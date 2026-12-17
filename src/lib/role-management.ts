@@ -51,6 +51,7 @@ export const MODULES: { path: string; label: string; roles: readonly AppRole[] |
   { path: '/ict', label: 'ICT Helpdesk', roles: 'all' },
   { path: '/my-ict-tickets', label: 'My ICT Tickets', roles: 'all' },
   { path: '/command', label: 'Command & Daily Reports', roles: 'all' },
+  { path: '/night-od', label: 'Night OD Report', roles: 'all' },
   { path: '/facilities', label: 'Facility Management', roles: 'all' },
   { path: '/security', label: 'Internal Security (ISS)', roles: ['iss_officer', ...TOP] },
   { path: '/notifications', label: 'Notification Center', roles: 'all' },

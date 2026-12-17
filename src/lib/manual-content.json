@@ -233,6 +233,24 @@
   ]
  },
  {
+  "id": "night-od",
+  "title": "Night OD report",
+  "image": "",
+  "who": "All officers; Human Resource makes the roster; A-6 receives the reports",
+  "intro": "Officers selected as Night OD (Night On Duty) run the night shift, conduct the recruit head count by platoon and submit the report to the Assistant Commissioner for Administration (A-6).",
+  "steps": [
+   "Human Resource: open Night OD Report, choose the officer and the duty date, and press Add to roster. The officer is notified.",
+   "Every dashboard has a Night OD Report button. It is white when your duty is more than 7 days away or you are not selected, orange from 7 days to 1 day before, and green on your duty date.",
+   "On your duty date, press the button, then Fill report. Add a row for each platoon with the number of males, females, sick call and on pass.",
+   "Type the response taken for recruits on sick call. Describe any incident and the response taken, or tick No incident during the night, then press Submit to A-6.",
+   "A-6 opens Night OD Report to read each report with its totals."
+  ],
+  "tips": [
+   "The report can be submitted on the duty date or the day after, once, and cannot be changed afterwards.",
+   "Only you and A-6 can read your report."
+  ]
+ },
+ {
   "id": "notifications",
   "title": "Notification Center",
   "image": "",

@@ -24,6 +24,7 @@ import { OfficialMailButton } from '@/components/OfficialMail';
 import { POLICE_RANKS } from '@/lib/police-ranks';
 import { ICTOfficialEmailsModal } from '@/components/ICTOfficialEmailsModal';
 import { MyTicketsWidget } from '@/components/MyTicketsWidget';
+import { NightOdButton } from '@/components/NightOdButton';
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -109,6 +110,7 @@ function CommandDashboard() {
         subtitle="Live overview of the Academy — updates automatically"
         actions={
           <>
+            <NightOdButton />
             {hasAny(['storekeeper']) && (
               <Button asChild>
                 <Link to="/receipts"><PackagePlus className="h-4 w-4" />Add Stock</Link>

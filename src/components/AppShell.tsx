@@ -32,6 +32,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: "/ict", label: "ICT Helpdesk", icon: LifeBuoy },
       { to: "/my-ict-tickets", label: "My ICT Tickets", icon: LifeBuoy },
       { to: "/command", label: "Command & Daily Reports", icon: FileText },
+      { to: "/night-od", label: "Night OD Report", icon: Moon },
       { to: "/facilities", label: "Facility Management", icon: Building2 },
       { to: "/security", label: "Internal Security (ISS)", icon: ShieldCheck },
       { to: "/notifications", label: "Notification Center", icon: Bell },
@@ -71,7 +72,7 @@ function SideNav({ onNav }: { onNav?: () => void }) {
   const instructorWorkspace=isInstructorWorkspace(roles);
   const personal=isPersonalAccount(roles)||ictWorkspace;
   const groups: typeof NAV = instructorWorkspace ? [{group:'Instructor workspace',items:[
-    {to:'/dashboard',label:'Dashboard',icon:LayoutDashboard}, {to:'/command',label:'Daily Report',icon:FileText},
+    {to:'/dashboard',label:'Dashboard',icon:LayoutDashboard}, {to:'/command',label:'Daily Report',icon:FileText}, {to:'/night-od',label:'Night OD Report',icon:Moon},
     {to:'/training',label:'Training Management',icon:GraduationCap}, {to:'/course-materials',label:'Course Materials',icon:FileText},
     {to:'/lesson-plans',label:'Lesson Plans',icon:FileText}, {to:'/training-schedule',label:'Training Schedule',icon:CalendarDays},
     {to:'/class-attendance',label:'Class Attendance',icon:Users}, {to:'/examinations',label:'Examination & Assessment',icon:GraduationCap},
@@ -81,7 +82,7 @@ function SideNav({ onNav }: { onNav?: () => void }) {
     {to:'/supplies',label:'Supply Request',icon:PackageSearch},
   ]}] : personal ? [{group:ictWorkspace?'ICT workspace':'My workspace',items:[
     {to:'/dashboard',label:'Dashboard',icon:LayoutDashboard}, ...(ictWorkspace?[{to:'/ict',label:'ICT Helpdesk',icon:LifeBuoy}] as const:[]), {to:'/my-ict-tickets',label:'My ICT Tickets',icon:LifeBuoy},
-    {to:'/command',label:'Daily Report',icon:FileText}, {to:'/equipment-request',label:'Equipment Request',icon:Boxes},
+    {to:'/command',label:'Daily Report',icon:FileText}, {to:'/night-od',label:'Night OD Report',icon:Moon}, {to:'/equipment-request',label:'Equipment Request',icon:Boxes},
     {to:'/supplies',label:'Supply Request',icon:PackageSearch}, {to:'/classroom',label:'Class Room',icon:GraduationCap},
     {to:'/mail',label:'Official Mail',icon:InboxIcon}, {to:'/manual',label:'User Manual',icon:FileText},
   ]}] : NAV.map(g => ({ ...g, items: g.items.filter(i => canOpenModule(roles, i.to)) })).filter(g => g.items.length > 0);

@@ -8,6 +8,7 @@ import { TicketStatusBadge } from './TicketDetail';
 import { Button } from './ui/button';
 import { Mail, FileSpreadsheet } from 'lucide-react';
 import { ICTOfficialEmailsModal } from './ICTOfficialEmailsModal';
+import { NightOdButton } from './NightOdButton';
 
 const OPEN = (s: string | null) => !['Resolved', 'Closed'].includes(s ?? 'Submitted');
 
@@ -50,6 +51,7 @@ export function ICTOfficerDashboard() {
             <Button asChild variant="outline">
               <Link to="/command">Daily Report</Link>
             </Button>
+            <NightOdButton />
           </>
         }
       />

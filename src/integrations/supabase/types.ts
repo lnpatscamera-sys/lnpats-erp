@@ -3747,6 +3747,166 @@ export type Database = {
           },
         ]
       }
+      night_od_reports: {
+        Row: {
+          duty_date: string
+          id: string
+          incident_response: string | null
+          incidents: string
+          officer_id: string
+          officer_name: string
+          officer_rank: string | null
+          platoons: NonNullable<Json>
+          remarks: string | null
+          roster_id: string
+          sick_call_response: string | null
+          submitted_at: string
+          submitted_by: string
+          total_female: number
+          total_male: number
+          total_on_pass: number
+          total_sick_call: number
+        }
+        ComputedFields: never
+        Insert: {
+          duty_date: string
+          id?: string
+          incident_response?: string | null
+          incidents: string
+          officer_id: string
+          officer_name: string
+          officer_rank?: string | null
+          platoons: NonNullable<Json>
+          remarks?: string | null
+          roster_id: string
+          sick_call_response?: string | null
+          submitted_at?: string
+          submitted_by: string
+          total_female: number
+          total_male: number
+          total_on_pass: number
+          total_sick_call: number
+        }
+        Update: {
+          duty_date?: string
+          id?: string
+          incident_response?: string | null
+          incidents?: string
+          officer_id?: string
+          officer_name?: string
+          officer_rank?: string | null
+          platoons?: NonNullable<Json>
+          remarks?: string | null
+          roster_id?: string
+          sick_call_response?: string | null
+          submitted_at?: string
+          submitted_by?: string
+          total_female?: number
+          total_male?: number
+          total_on_pass?: number
+          total_sick_call?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "night_od_reports_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "approvals"
+            referencedColumns: ["approver_id"]
+          },
+          {
+            foreignKeyName: "night_od_reports_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_od_reports_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_requests"
+            referencedColumns: ["requested_by"]
+          },
+          {
+            foreignKeyName: "night_od_reports_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "officers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_od_reports_roster_id_fkey"
+            columns: ["roster_id"]
+            isOneToOne: true
+            referencedRelation: "night_od_roster"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      night_od_roster: {
+        Row: {
+          assigned_by: string
+          created_at: string
+          duty_date: string
+          id: string
+          notes: string | null
+          officer_id: string
+          officer_name: string
+          officer_rank: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by: string
+          created_at?: string
+          duty_date: string
+          id?: string
+          notes?: string | null
+          officer_id: string
+          officer_name: string
+          officer_rank?: string | null
+        }
+        Update: {
+          assigned_by?: string
+          created_at?: string
+          duty_date?: string
+          id?: string
+          notes?: string | null
+          officer_id?: string
+          officer_name?: string
+          officer_rank?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "night_od_roster_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "approvals"
+            referencedColumns: ["approver_id"]
+          },
+          {
+            foreignKeyName: "night_od_roster_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "night_od_roster_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "equipment_requests"
+            referencedColumns: ["requested_by"]
+          },
+          {
+            foreignKeyName: "night_od_roster_officer_id_fkey"
+            columns: ["officer_id"]
+            isOneToOne: false
+            referencedRelation: "officers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -7781,6 +7941,18 @@ export type Database = {
       next_hr_form_number: { Args: Record<PropertyKey, never>; Returns: string }
       next_registry_reference: { Args: { _direction: string }; Returns: string }
       next_report_number: { Args: Record<PropertyKey, never>; Returns: string }
+      night_od_a6_user: { Args: Record<PropertyKey, never>; Returns: string }
+      night_od_assign: {
+        Args: { _date: string; _notes?: string; _officer: string }
+        Returns: string
+      }
+      night_od_my_officer: { Args: Record<PropertyKey, never>; Returns: string }
+      night_od_recipient: { Args: Record<PropertyKey, never>; Returns: boolean }
+      night_od_remove: { Args: { _id: string }; Returns: undefined }
+      night_od_submit: {
+        Args: { _payload: Json; _roster: string }
+        Returns: string
+      }
       officer_owns: { Args: { _id: string }; Returns: boolean }
       officer_personal_file_reader: {
         Args: { _bucket: string; _path: string }

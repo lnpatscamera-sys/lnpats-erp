@@ -1,5 +1,10 @@
 # LNPATS ERP Roadmap
 
+## Current request — Night OD report
+- [x] HR-made Night OD roster; platoon head count report (male, female, sick call, on pass, sick call response, incidents and incident response) sent to A-6; only the writer and A-6 read it.
+- [x] Night OD Report button on every dashboard: green on the duty date, orange 7–1 days before, white otherwise.
+- [x] 19 Night OD tests passed; button colours, report form and Officer-only view checked signed in with practice duties and a simulated submission, so no live roster or report was created.
+
 ## Current request — pickup code and receiver sign-off
 - [x] Send a one-time pickup code to the requester when items are ready; only the requester can read it.
 - [x] Logistics handover pop-up with receiver name, rank, position, contact, code and confirmation; correct code deducts stock once, five wrong codes lock until a new code is sent.
