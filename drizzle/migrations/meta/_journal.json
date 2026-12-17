@@ -505,6 +505,20 @@
       "when": 1797425235504,
       "tag": "0071_block_manual_stock_subtraction",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797513276120,
+      "tag": "0072_supply_pickup_code_handover",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797513420120,
+      "tag": "0073_pickup_codes_read_only_grants",
+      "breakpoints": true
     }
   ]
 }

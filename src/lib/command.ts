@@ -19,6 +19,12 @@ export async function refreshCommand(qc: QueryClient) { await Promise.all(['comm
 // The generated RPC types omit PostgreSQL's nullable UUID arguments; send explicit null for creation, not undefined.
 export async function reportAction(id: string | null, action: string, payload: Json = {}) { const r = await supabase.rpc('daily_report_action', { _id: id as string, _action: action, _payload: payload }); if (r.error) throw r.error; return r.data; }
 export async function supplyCommandAction(id: string | null, action: string, payload: Json = {}) { const r = await supabase.rpc('command_supply_action', { _id: id as string, _action: action, _payload: payload }); if (r.error) throw r.error; return r.data; }
+export type HandoverResult = { ok: boolean; error?: string; attempts_left?: number; locked?: boolean };
+/** Logistics hands items over; the database checks the requester's one-time code before deducting stock. */
+export async function supplyHandover(id: string, payload: { receiver_name: string; receiver_rank: string; receiver_position: string; receiver_contact: string; code: string; acknowledged: boolean }) { const r = await supabase.rpc('command_supply_handover', { _id: id, _payload: payload }); if (r.error) throw r.error; return r.data as unknown as HandoverResult; }
+export async function sendPickupCode(id: string) { const r = await supabase.rpc('command_supply_send_code', { _id: id }); if (r.error) throw r.error; }
+/** Only the requester's own row is readable. */
+export const pickupCodeOptions = (id: string) => queryOptions({ queryKey: ['supplies', 'pickup-code', id], queryFn: async () => { const r = await supabase.from('supply_pickup_codes').select('code').eq('request_id', id).maybeSingle(); if (r.error) throw r.error; return r.data?.code ?? null; } });
 export async function compilationAction(id: string, action: string, payload: Json = {}) { const r = await supabase.rpc('compilation_action', { _id: id, _action: action, _payload: payload }); if (r.error) throw r.error; return r.data; }
 export async function uploadCommandFile(file: File, userId: string) { const path = `${userId}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`; const r = await supabase.storage.from('command-files').upload(path, file); if (r.error) throw r.error; return { path, name: file.name }; }
 export async function openCommandFile(path: string) { const r = await supabase.storage.from('command-files').createSignedUrl(path, 300); if (r.error) throw r.error; window.open(r.data.signedUrl, '_blank', 'noopener,noreferrer'); }

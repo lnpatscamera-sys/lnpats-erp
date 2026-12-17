@@ -6052,6 +6052,67 @@ export type Database = {
           },
         ]
       }
+      supply_pickup_codes: {
+        Row: {
+          attempts: number
+          code: string
+          created_at: string
+          request_id: string
+          requested_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code: string
+          created_at?: string
+          request_id: string
+          requested_by: string
+        }
+        Update: {
+          attempts?: number
+          code?: string
+          created_at?: string
+          request_id?: string
+          requested_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supply_pickup_codes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "approvals"
+            referencedColumns: ["request_id"]
+          },
+          {
+            foreignKeyName: "supply_pickup_codes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "equipment_request_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_pickup_codes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "equipment_request_items"
+            referencedColumns: ["request_id"]
+          },
+          {
+            foreignKeyName: "supply_pickup_codes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "equipment_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supply_pickup_codes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "supply_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supply_requests: {
         Row: {
           approval_status: string
@@ -6074,6 +6135,10 @@ export type Database = {
           priority: string
           procurement_id: string | null
           quantity: number
+          receiver_contact: string | null
+          receiver_name: string | null
+          receiver_position: string | null
+          receiver_rank: string | null
           request_date: string
           request_number: string
           requested_by: string | null
@@ -6107,6 +6172,10 @@ export type Database = {
           priority?: string
           procurement_id?: string | null
           quantity: number
+          receiver_contact?: string | null
+          receiver_name?: string | null
+          receiver_position?: string | null
+          receiver_rank?: string | null
           request_date?: string
           request_number?: string
           requested_by?: string | null
@@ -6139,6 +6208,10 @@ export type Database = {
           priority?: string
           procurement_id?: string | null
           quantity?: number
+          receiver_contact?: string | null
+          receiver_name?: string | null
+          receiver_position?: string | null
+          receiver_rank?: string | null
           request_date?: string
           request_number?: string
           requested_by?: string | null
@@ -7552,6 +7625,7 @@ export type Database = {
         Args: { _body: string; _key: string; _title: string; _user: string }
         Returns: undefined
       }
+      command_pickup_code_issue: { Args: { _id: string }; Returns: undefined }
       command_report_reader: { Args: { _id: string }; Returns: boolean }
       command_report_summary: { Args: { _date?: string }; Returns: Json }
       command_supply_action: {
@@ -7559,8 +7633,13 @@ export type Database = {
         Returns: string
       }
       command_supply_evidence: { Args: { _id: string }; Returns: Json }
+      command_supply_handover: {
+        Args: { _id: string; _payload: Json }
+        Returns: Json
+      }
       command_supply_reader: { Args: { _id: string }; Returns: boolean }
       command_supply_route: { Args: { _id: string }; Returns: undefined }
+      command_supply_send_code: { Args: { _id: string }; Returns: undefined }
       command_validate_files: { Args: { _files: Json }; Returns: undefined }
       compilation_action: {
         Args: { _action: string; _id: string; _payload: Json }

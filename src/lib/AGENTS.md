@@ -8,3 +8,4 @@
 - Bell and personal-area notifications link to /notifications; center rows use notificationDestination for known, role-accessible ERP areas and otherwise show message details. Why: actionable legacy alerts without unsafe URLs or widened access.
 
 - Compilations serialize the five-section narrative in the existing summary field; compilation-format and compilation-export share the uploaded report layout for preview, PDF and Word, while source snapshots and approval RPCs stay unchanged. Why: one consistent document without parallel workflow state.
+- Supply pickup completes only through command_supply_handover, which checks the requester-only one-time code in supply_pickup_codes and records receiver details; that table has no audit trigger and Logistics has no read path to it, with events kept in supply_requests.history. Why: a code visible to Logistics or audit rows would not prove the receiver was present.

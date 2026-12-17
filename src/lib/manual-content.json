@@ -225,7 +225,7 @@
    "Your supervisor reviews it; it can be approved upward or returned for correction.",
    "Section heads compile approved reports and can download them as Word documents.",
    "For supplies, open Command Supplies, list the items and submit. After final approval, stock is reserved.",
-   "When Logistics marks the order ready, sign for pickup; Logistics then confirms collection and stock is deducted once."
+   "When Logistics marks the order ready, a 6-digit pickup code is sent to your notifications. At the Logistics desk, give the code and sign in the handover window with your name, rank, position and contact; stock is then deducted once."
   ],
   "tips": [
    "Alerts appear in the Notification Center from 3 pm to 6 pm if a report is overdue.",

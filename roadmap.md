@@ -1,5 +1,10 @@
 # LNPATS ERP Roadmap
 
+## Current request — pickup code and receiver sign-off
+- [x] Send a one-time pickup code to the requester when items are ready; only the requester can read it.
+- [x] Logistics handover pop-up with receiver name, rank, position, contact, code and confirmation; correct code deducts stock once, five wrong codes lock until a new code is sent.
+- [x] Nine supply tests passed; pop-up checked signed in as a simulated Logistics view with the handover simulated, so no live stock changed. The officer's own code display was not seen in the preview (the signed-in account has no request waiting for pickup).
+
 ## Current request — Logistics dashboard stock shortcuts
 - [x] Add receipt and stock-level shortcuts with a Logistics quick-actions card, keeping stock posting safeguards unchanged.
 - [x] Verified receipt entry, inventory balances and stock overview in the signed-in preview using browser-only role simulation; Commandant view-only shortcuts and absence for Officer checked. No live stock changed; code checks passed.
