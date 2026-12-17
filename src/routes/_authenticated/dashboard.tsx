@@ -25,6 +25,7 @@ import { POLICE_RANKS } from '@/lib/police-ranks';
 import { ICTOfficialEmailsModal } from '@/components/ICTOfficialEmailsModal';
 import { MyTicketsWidget } from '@/components/MyTicketsWidget';
 import { NightOdButton } from '@/components/NightOdButton';
+import { HRNightOdScheduleButton } from '@/components/HRNightOdScheduleButton';
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -111,6 +112,7 @@ function CommandDashboard() {
         actions={
           <>
             <NightOdButton />
+            <HRNightOdScheduleButton />
             {hasAny(['storekeeper']) && (
               <Button asChild>
                 <Link to="/receipts"><PackagePlus className="h-4 w-4" />Add Stock</Link>

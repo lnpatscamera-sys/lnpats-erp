@@ -125,8 +125,9 @@ function Roster({ canEdit, showReports, today, onView }: { canEdit: boolean; sho
   };
 
   return (
-    <section>
-      <h2 className="font-semibold mb-1">Night OD roster</h2>
+    <section id="night-od-roster" className="scroll-mt-6">
+      <h2 className="font-semibold mb-1">Night OD Schedule &amp; Review</h2>
+      <p className="text-sm text-muted-foreground mb-3">Review assigned officers, duty dates and report submission status. HR manages the schedule; report contents remain available only to the reporting officer and A-6.</p>
       <p className="text-sm text-muted-foreground mb-3">{canEdit ? "Select the officer and the night they will work as Night OD. The officer is notified at once." : "Officers selected by Human Resource, with the reports they submitted."}</p>
       {canEdit && (
         <form onSubmit={assign} className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_auto] items-end border-y py-4 mb-4">

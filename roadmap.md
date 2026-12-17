@@ -1,5 +1,9 @@
 # LNPATS ERP Roadmap
 
+## Current request — HR Night OD schedule shortcuts
+- [x] Add HR-only schedule creation and review shortcuts to the main dashboard and Human Resources page, opening the existing roster directly.
+- [x] Checked HR Officer, HR Administrator and System Administrator shortcuts, HR header/overview links and Officer-only absence with browser-only role/practice-roster simulation. All 19 Night OD tests passed; no live schedule or report was changed.
+
 ## Current request — Night OD report
 - [x] HR-made Night OD roster; platoon head count report (male, female, sick call, on pass, sick call response, incidents and incident response) sent to A-6; only the writer and A-6 read it.
 - [x] Night OD Report button on every dashboard: green on the duty date, orange 7–1 days before, white otherwise.
