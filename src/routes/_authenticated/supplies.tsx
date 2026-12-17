@@ -16,6 +16,7 @@ import { useAuth } from "@/lib/auth";
 import { SUPPLY_ACTION_LABEL, SUPPLY_STAGES, SUPPLY_STAGE_ROLES } from "@/lib/workflow";
 import { exportCsv } from "@/lib/export";
 import { CommandSupplies } from "@/components/CommandSupplies";
+import { RequestingOfficerContact } from "@/components/RequestingOfficerContact";
 
 export const Route = createFileRoute("/_authenticated/supplies")({
   head: () => ({ meta: [{ title: "Supply Requests — LNPATS ERP" }, { name: "description", content: "Track LNPATS equipment requests from approval through collection." }, { property: "og:title", content: "Supply Requests — LNPATS ERP" }, { property: "og:description", content: "Track LNPATS equipment requests from approval through collection." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -90,6 +91,7 @@ export function Supplies() {
                       <select name="section_id" required className="w-full h-9 rounded-md border bg-background px-2 text-sm">{data?.sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
                     </div>
                     <div className="space-y-1 col-span-2"><Label>Requested by</Label><Input name="requested_by_name" required /></div>
+                    <div className="col-span-2"><RequestingOfficerContact /></div>
                     <div className="space-y-1 col-span-2"><Label>Item</Label>
                       <select name="item_id" required className="w-full h-9 rounded-md border bg-background px-2 text-sm">{data?.items.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.quantity} {i.unit} in stock)</option>)}</select>
                     </div>
