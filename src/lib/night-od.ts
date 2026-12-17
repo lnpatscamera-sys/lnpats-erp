@@ -5,7 +5,7 @@ import { liberiaDateOnly } from './time';
 
 export type NightOdDuty = Database['public']['Tables']['night_od_roster']['Row'];
 export type NightOdReport = Database['public']['Tables']['night_od_reports']['Row'];
-export type PlatoonCount = { platoon: string; male: number; female: number; sick_call: number; on_pass: number };
+export type PlatoonCount = { platoon: string; male: number; female: number; sick_call: number; on_pass: number; total_element: number | null; dismissed: number | null };
 export type NightOdTone = 'today' | 'soon' | 'far';
 /** Mirrors hr_staff() in the database: the roles that make the Night OD roster. */
 export const NIGHT_OD_ROSTER_ROLES = ['hr_admin', 'hr_officer'] as const;
@@ -39,7 +39,7 @@ export function nightOdTone(duties: readonly { duty_date: string; reported: bool
 export function platoonCounts(value: unknown): PlatoonCount[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap(v => v && typeof v === 'object' && !Array.isArray(v)
-    ? [{ platoon: String((v as Record<string, unknown>)['platoon'] ?? ''), male: Number((v as Record<string, unknown>)['male'] ?? 0), female: Number((v as Record<string, unknown>)['female'] ?? 0), sick_call: Number((v as Record<string, unknown>)['sick_call'] ?? 0), on_pass: Number((v as Record<string, unknown>)['on_pass'] ?? 0) }]
+    ? [{ platoon: String((v as Record<string, unknown>)['platoon'] ?? ''), male: Number((v as Record<string, unknown>)['male'] ?? 0), female: Number((v as Record<string, unknown>)['female'] ?? 0), sick_call: Number((v as Record<string, unknown>)['sick_call'] ?? 0), on_pass: Number((v as Record<string, unknown>)['on_pass'] ?? 0), total_element: (v as Record<string, unknown>)['total_element'] == null ? null : Number((v as Record<string, unknown>)['total_element']), dismissed: (v as Record<string, unknown>)['dismissed'] == null ? null : Number((v as Record<string, unknown>)['dismissed']) }]
     : []);
 }
 

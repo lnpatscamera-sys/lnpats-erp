@@ -2,7 +2,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { canSubmitNightOd, nightOdTone } from '@/lib/night-od';
+import { canSubmitNightOd, nightOdTone, platoonCounts } from '@/lib/night-od';
 import { canOpenOfficerPath } from '@/lib/officer-access';
 import { notificationDestination } from '@/lib/notification-navigation';
 
@@ -38,7 +38,7 @@ describe('Night OD database rules', () => {
   const as = (id: string) => db.exec(`SELECT set_config('test.uid','${id}',false)`);
   const roster = async (offset: number) => (await db.query<{ id: string }>(`INSERT INTO night_od_roster(officer_id,officer_name,officer_rank,duty_date,assigned_by) VALUES('${od}','Night Officer','Sergeant',(now() AT TIME ZONE 'Africa/Monrovia')::date+${offset},'${hr}') RETURNING id`)).rows[0]?.id ?? '';
   const payload = (platoons: unknown, incidents = 'No incident', sick_call_response = 'Taken to the clinic') => JSON.stringify({ platoons, incidents, sick_call_response, incident_response: 'Reported to the duty commander' });
-  const good = [{ platoon: 'Platoon 1', male: 30, female: 12, sick_call: 2, on_pass: 1 }, { platoon: 'Platoon 2', male: 28, female: 10, sick_call: 0, on_pass: 3 }];
+  const good = [{ platoon: 'Platoon 1', male: 30, female: 12, sick_call: 2, on_pass: 1, total_element: 50, dismissed: 3 }, { platoon: 'Platoon 2', male: 28, female: 10, sick_call: 0, on_pass: 3, total_element: 45, dismissed: 2 }];
 
   beforeAll(async () => {
     await db.exec(`
@@ -64,6 +64,7 @@ describe('Night OD database rules', () => {
     await db.exec(readFileSync('drizzle/migrations/0074_night_od_roster_and_reports.sql', 'utf8'));
     await db.exec(readFileSync('drizzle/migrations/0075_night_od_responses.sql', 'utf8'));
     await db.exec(readFileSync('drizzle/migrations/0076_night_od_report_audit_privacy.sql', 'utf8'));
+    await db.exec(readFileSync('drizzle/migrations/0077_night_od_platoon_element_dismissed.sql', 'utf8'));
     await db.exec('GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;');
   }, 30000);
   afterAll(() => db.close());
@@ -92,8 +93,12 @@ describe('Night OD database rules', () => {
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload([good[0], good[0]])])).rejects.toThrow(/entered twice/);
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good, 'No incident', '')])).rejects.toThrow(/response taken for the recruits on sick call/);
     await db.query(`SELECT night_od_submit($1,$2)`, [await roster(-1), payload([{ ...good[0], sick_call: 0 }], 'No incident', '')]);
+    for (const key of ['total_element', 'dismissed']) {
+      for (const value of [-1, 1.5, 'bad', null]) await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload([{ ...good[0], [key]: value }])])).rejects.toThrow(/non-negative whole number/);
+    }
     await db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good, 'Recruit fainted at 02:00; taken to clinic')]);
     const r = (await db.query<{ total_male: number; total_female: number; total_sick_call: number; total_on_pass: number; incidents: string; sick_call_response: string; incident_response: string }>(`SELECT total_male,total_female,total_sick_call,total_on_pass,incidents,sick_call_response,incident_response FROM night_od_reports WHERE roster_id=$1`, [tonight])).rows[0];
+    expect((await db.query<{ platoons: unknown }>(`SELECT platoons FROM night_od_reports WHERE roster_id=$1`, [tonight])).rows[0]?.platoons).toEqual(good);
     expect(r).toEqual({ total_male: 58, total_female: 22, total_sick_call: 2, total_on_pass: 4, incidents: 'Recruit fainted at 02:00; taken to clinic', sick_call_response: 'Taken to the clinic', incident_response: 'Reported to the duty commander' });
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good)])).rejects.toThrow(/already submitted/);
     const audit = (await db.query<{ details: Record<string, unknown> }>(`SELECT details FROM audit_logs WHERE table_name='night_od_reports'`)).rows;
@@ -122,5 +127,14 @@ describe('Night OD database rules', () => {
     await expect(db.query(`INSERT INTO night_od_roster(officer_id,officer_name,duty_date,assigned_by) VALUES('${other}','x',current_date,'${other}')`)).rejects.toThrow(/permission denied/);
     await expect(db.query(`UPDATE night_od_reports SET incidents='x'`)).rejects.toThrow(/permission denied/);
     await db.exec('RESET ROLE');
+  });
+});
+
+describe('Night OD platoon report fields', () => {
+  it('reads Total Element and Dismissed without recalculating the entered total', () => {
+    expect(platoonCounts([{ platoon: 'A', male: 30, female: 12, total_element: 50, dismissed: 3 }])[0]).toMatchObject({ total_element: 50, dismissed: 3 });
+  });
+  it('does not invent new counts for older reports', () => {
+    expect(platoonCounts([{ platoon: 'A', male: 30, female: 12 }])[0]).toMatchObject({ total_element: null, dismissed: null });
   });
 });

@@ -1,5 +1,9 @@
 # LNPATS ERP Roadmap
 
+## Current request — Night OD platoon additions
+- [x] Add Total Element and Dismissed to entry and saved reports, preserving existing reports and access rules.
+- [x] 21 Night OD tests passed; entry, combined totals and saved report checked with a simulated submission; live function retains both counts. No real report changed.
+
 ## Current request — HR Night OD schedule shortcuts
 - [x] Add HR-only schedule creation and review shortcuts to the main dashboard and Human Resources page, opening the existing roster directly.
 - [x] Checked HR Officer, HR Administrator and System Administrator shortcuts, HR header/overview links and Officer-only absence with browser-only role/practice-roster simulation. All 19 Night OD tests passed; no live schedule or report was changed.

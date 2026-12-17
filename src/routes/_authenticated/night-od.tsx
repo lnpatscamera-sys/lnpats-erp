@@ -174,9 +174,9 @@ function Roster({ canEdit, showReports, today, onView }: { canEdit: boolean; sho
   );
 }
 
-type Row = { platoon: string; male: string; female: string; sick_call: string; on_pass: string };
-const EMPTY: Row = { platoon: "", male: "", female: "", sick_call: "", on_pass: "" };
-const COUNTS = [["male", "Male"], ["female", "Female"], ["sick_call", "Sick call"], ["on_pass", "On pass"]] as const;
+type Row = { platoon: string; male: string; female: string; sick_call: string; on_pass: string; total_element: string; dismissed: string };
+const EMPTY: Row = { platoon: "", male: "", female: "", sick_call: "", on_pass: "", total_element: "", dismissed: "" };
+const COUNTS = [["total_element", "Total Element"], ["dismissed", "Dismissed"], ["male", "Male"], ["female", "Female"], ["sick_call", "Sick call"], ["on_pass", "On pass"]] as const;
 
 function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void }) {
   const qc = useQueryClient();
@@ -195,7 +195,7 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
     setBusy(true);
     try {
       await submitNightOd(duty.id, {
-        platoons: rows.map(r => ({ platoon: r.platoon.trim(), male: Number(r.male), female: Number(r.female), sick_call: Number(r.sick_call), on_pass: Number(r.on_pass) })),
+        platoons: rows.map(r => ({ platoon: r.platoon.trim(), male: Number(r.male), female: Number(r.female), sick_call: Number(r.sick_call), on_pass: Number(r.on_pass), total_element: Number(r.total_element), dismissed: Number(r.dismissed) })),
         sick_call_response: sickResponse.trim(),
         incidents: noIncident ? "No incident" : incidents.trim(),
         incident_response: noIncident ? "" : incidentResponse.trim(),
@@ -209,7 +209,7 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
 
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Night OD report — {day(duty.duty_date)}</DialogTitle>
           <DialogDescription>Recruit head count by platoon. Once submitted, the report goes to A-6 and cannot be changed.</DialogDescription>
@@ -217,7 +217,7 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
         <form onSubmit={submit} className="space-y-5">
           <div className="space-y-3">
             {rows.map((r, i) => (
-              <fieldset key={i} className="grid grid-cols-2 sm:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto] gap-2 items-end border-b pb-3">
+              <fieldset key={i} className="grid grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(6,minmax(0,1fr))_auto] gap-2 items-end border-b pb-3">
                 <legend className="sr-only">Platoon {i + 1}</legend>
                 <div className="space-y-1 col-span-2 sm:col-span-1"><Label htmlFor={`platoon-${i}`}>Platoon</Label><Input id={`platoon-${i}`} value={r.platoon} onChange={e => set(i, "platoon", e.target.value)} placeholder="e.g. Platoon 1" maxLength={60} required /></div>
                 {COUNTS.map(([key, label]) => (
@@ -228,7 +228,7 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
             ))}
             <Button type="button" variant="outline" size="sm" onClick={() => setRows(rs => [...rs, { ...EMPTY }])}><Plus className="h-4 w-4" />Add platoon</Button>
           </div>
-          <dl className="grid grid-cols-2 sm:grid-cols-5 gap-3 border-y py-3 text-sm">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 border-y py-3 text-sm">
             <div><dt className="text-muted-foreground">Total recruits</dt><dd className="text-xl font-semibold">{total("male") + total("female")}</dd></div>
             {COUNTS.map(([key, label]) => <div key={key}><dt className="text-muted-foreground">{label}</dt><dd className="text-xl font-semibold">{total(key)}</dd></div>)}
           </dl>
@@ -252,19 +252,20 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
 
 function ReportView({ report, onClose }: { report: NightOdReport; onClose: () => void }) {
   const platoons = platoonCounts(report.platoons);
+  const sum = (key: "total_element" | "dismissed") => platoons.every(p => p[key] !== null) ? platoons.reduce((n, p) => n + (p[key] ?? 0), 0) : "—";
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Night OD report — {day(report.duty_date)}</DialogTitle>
           <DialogDescription>{[report.officer_rank, report.officer_name].filter(Boolean).join(" ")} · submitted {liberiaDateTime(report.submitted_at)}</DialogDescription>
         </DialogHeader>
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader><TableRow><TableHead>Platoon</TableHead><TableHead className="text-right">Male</TableHead><TableHead className="text-right">Female</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">Sick call</TableHead><TableHead className="text-right">On pass</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Platoon</TableHead><TableHead className="text-right">Total Element</TableHead><TableHead className="text-right">Dismissed</TableHead><TableHead className="text-right">Male</TableHead><TableHead className="text-right">Female</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">Sick call</TableHead><TableHead className="text-right">On pass</TableHead></TableRow></TableHeader>
             <TableBody>
-              {platoons.map(p => <TableRow key={p.platoon}><TableCell>{p.platoon}</TableCell><TableCell className="text-right">{p.male}</TableCell><TableCell className="text-right">{p.female}</TableCell><TableCell className="text-right">{p.male + p.female}</TableCell><TableCell className="text-right">{p.sick_call}</TableCell><TableCell className="text-right">{p.on_pass}</TableCell></TableRow>)}
-              <TableRow className="font-semibold"><TableCell>Total</TableCell><TableCell className="text-right">{report.total_male}</TableCell><TableCell className="text-right">{report.total_female}</TableCell><TableCell className="text-right">{report.total_male + report.total_female}</TableCell><TableCell className="text-right">{report.total_sick_call}</TableCell><TableCell className="text-right">{report.total_on_pass}</TableCell></TableRow>
+              {platoons.map(p => <TableRow key={p.platoon}><TableCell>{p.platoon}</TableCell><TableCell className="text-right">{p.total_element ?? "—"}</TableCell><TableCell className="text-right">{p.dismissed ?? "—"}</TableCell><TableCell className="text-right">{p.male}</TableCell><TableCell className="text-right">{p.female}</TableCell><TableCell className="text-right">{p.male + p.female}</TableCell><TableCell className="text-right">{p.sick_call}</TableCell><TableCell className="text-right">{p.on_pass}</TableCell></TableRow>)}
+              <TableRow className="font-semibold"><TableCell>Total</TableCell><TableCell className="text-right">{sum("total_element")}</TableCell><TableCell className="text-right">{sum("dismissed")}</TableCell><TableCell className="text-right">{report.total_male}</TableCell><TableCell className="text-right">{report.total_female}</TableCell><TableCell className="text-right">{report.total_male + report.total_female}</TableCell><TableCell className="text-right">{report.total_sick_call}</TableCell><TableCell className="text-right">{report.total_on_pass}</TableCell></TableRow>
             </TableBody>
           </Table>
         </div>

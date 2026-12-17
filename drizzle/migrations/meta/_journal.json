@@ -540,6 +540,13 @@
       "when": 1797515574291,
       "tag": "0076_night_od_report_audit_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797519128424,
+      "tag": "0077_night_od_platoon_element_dismissed",
+      "breakpoints": true
     }
   ]
 }
