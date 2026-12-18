@@ -36,10 +36,14 @@ export function nightOdTone(duties: readonly { duty_date: string; reported: bool
   return { tone: 'far', label: `Next duty ${liberiaDateOnly(`${next}T00:00:00Z`)}` };
 }
 
+export function totalElementFor(male: number | string, female: number | string) {
+  return (Number(male) || 0) + (Number(female) || 0);
+}
+
 export function platoonCounts(value: unknown): PlatoonCount[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap(v => v && typeof v === 'object' && !Array.isArray(v)
-    ? [{ platoon: String((v as Record<string, unknown>)['platoon'] ?? ''), male: Number((v as Record<string, unknown>)['male'] ?? 0), female: Number((v as Record<string, unknown>)['female'] ?? 0), sick_call: Number((v as Record<string, unknown>)['sick_call'] ?? 0), on_pass: Number((v as Record<string, unknown>)['on_pass'] ?? 0), total_element: (v as Record<string, unknown>)['total_element'] == null ? null : Number((v as Record<string, unknown>)['total_element']), dismissed: (v as Record<string, unknown>)['dismissed'] == null ? null : Number((v as Record<string, unknown>)['dismissed']) }]
+    ? [{ platoon: String((v as Record<string, unknown>)['platoon'] ?? ''), male: Number((v as Record<string, unknown>)['male'] ?? 0), female: Number((v as Record<string, unknown>)['female'] ?? 0), sick_call: Number((v as Record<string, unknown>)['sick_call'] ?? 0), on_pass: Number((v as Record<string, unknown>)['on_pass'] ?? 0), total_element: totalElementFor(Number((v as Record<string, unknown>)['male'] ?? 0), Number((v as Record<string, unknown>)['female'] ?? 0)), dismissed: (v as Record<string, unknown>)['dismissed'] == null ? null : Number((v as Record<string, unknown>)['dismissed']) }]
     : []);
 }
 

@@ -547,6 +547,13 @@
       "when": 1797519128424,
       "tag": "0077_night_od_platoon_element_dismissed",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797592515594,
+      "tag": "0078_night_od_automatic_total_element",
+      "breakpoints": true
     }
   ]
 }

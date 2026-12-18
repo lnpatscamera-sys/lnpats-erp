@@ -1,5 +1,8 @@
 # LNPATS ERP Roadmap
 
+## Current request — Automatic Total Element
+- [x] Calculate each platoon Total Element as Male + Female in entry, saved view and submission rules; 25 tests and a signed-in simulated report passed, with no real report changed. Independent review returned no findings.
+
 ## Current request — Night OD platoon additions
 - [x] Add Total Element and Dismissed to entry and saved reports, preserving existing reports and access rules.
 - [x] 21 Night OD tests passed; entry, combined totals and saved report checked with a simulated submission; live function retains both counts. No real report changed.

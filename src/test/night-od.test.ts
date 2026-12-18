@@ -2,7 +2,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { canSubmitNightOd, nightOdTone, platoonCounts } from '@/lib/night-od';
+import { canSubmitNightOd, nightOdTone, platoonCounts, totalElementFor } from '@/lib/night-od';
 import { canOpenOfficerPath } from '@/lib/officer-access';
 import { notificationDestination } from '@/lib/notification-navigation';
 
@@ -65,6 +65,7 @@ describe('Night OD database rules', () => {
     await db.exec(readFileSync('drizzle/migrations/0075_night_od_responses.sql', 'utf8'));
     await db.exec(readFileSync('drizzle/migrations/0076_night_od_report_audit_privacy.sql', 'utf8'));
     await db.exec(readFileSync('drizzle/migrations/0077_night_od_platoon_element_dismissed.sql', 'utf8'));
+    await db.exec(readFileSync('drizzle/migrations/0078_night_od_automatic_total_element.sql', 'utf8'));
     await db.exec('GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;');
   }, 30000);
   afterAll(() => db.close());
@@ -93,12 +94,12 @@ describe('Night OD database rules', () => {
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload([good[0], good[0]])])).rejects.toThrow(/entered twice/);
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good, 'No incident', '')])).rejects.toThrow(/response taken for the recruits on sick call/);
     await db.query(`SELECT night_od_submit($1,$2)`, [await roster(-1), payload([{ ...good[0], sick_call: 0 }], 'No incident', '')]);
-    for (const key of ['total_element', 'dismissed']) {
+    for (const key of ['dismissed']) {
       for (const value of [-1, 1.5, 'bad', null]) await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload([{ ...good[0], [key]: value }])])).rejects.toThrow(/non-negative whole number/);
     }
     await db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good, 'Recruit fainted at 02:00; taken to clinic')]);
     const r = (await db.query<{ total_male: number; total_female: number; total_sick_call: number; total_on_pass: number; incidents: string; sick_call_response: string; incident_response: string }>(`SELECT total_male,total_female,total_sick_call,total_on_pass,incidents,sick_call_response,incident_response FROM night_od_reports WHERE roster_id=$1`, [tonight])).rows[0];
-    expect((await db.query<{ platoons: unknown }>(`SELECT platoons FROM night_od_reports WHERE roster_id=$1`, [tonight])).rows[0]?.platoons).toEqual(good);
+    expect((await db.query<{ platoons: unknown }>(`SELECT platoons FROM night_od_reports WHERE roster_id=$1`, [tonight])).rows[0]?.platoons).toEqual(good.map(p => ({ ...p, total_element: p.male + p.female })));
     expect(r).toEqual({ total_male: 58, total_female: 22, total_sick_call: 2, total_on_pass: 4, incidents: 'Recruit fainted at 02:00; taken to clinic', sick_call_response: 'Taken to the clinic', incident_response: 'Reported to the duty commander' });
     await expect(db.query(`SELECT night_od_submit($1,$2)`, [tonight, payload(good)])).rejects.toThrow(/already submitted/);
     const audit = (await db.query<{ details: Record<string, unknown> }>(`SELECT details FROM audit_logs WHERE table_name='night_od_reports'`)).rows;
@@ -131,10 +132,12 @@ describe('Night OD database rules', () => {
 });
 
 describe('Night OD platoon report fields', () => {
-  it('reads Total Element and Dismissed without recalculating the entered total', () => {
-    expect(platoonCounts([{ platoon: 'A', male: 30, female: 12, total_element: 50, dismissed: 3 }])[0]).toMatchObject({ total_element: 50, dismissed: 3 });
+  it.each([[30, 12, 42], [0, 0, 0], [99999, 99999, 199998]])('adds Male %s and Female %s to give Total Element %s', (male, female, expected) => expect(totalElementFor(male, female)).toBe(expected));
+  it('updates the total from input figures and treats empty inputs as zero', () => { expect(totalElementFor('30', '12')).toBe(42); expect(totalElementFor('31', '12')).toBe(43); expect(totalElementFor('', '')).toBe(0); });
+  it('calculates Total Element as Male + Female instead of an entered total', () => {
+    expect(platoonCounts([{ platoon: 'A', male: 30, female: 12, total_element: 50, dismissed: 3 }])[0]).toMatchObject({ total_element: 42, dismissed: 3 });
   });
-  it('does not invent new counts for older reports', () => {
-    expect(platoonCounts([{ platoon: 'A', male: 30, female: 12 }])[0]).toMatchObject({ total_element: null, dismissed: null });
+  it('calculates Total Element for older reports without inventing Dismissed', () => {
+    expect(platoonCounts([{ platoon: 'A', male: 30, female: 12 }])[0]).toMatchObject({ total_element: 42, dismissed: null });
   });
 });

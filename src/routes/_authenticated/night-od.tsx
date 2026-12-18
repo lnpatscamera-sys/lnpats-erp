@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { liberiaDate, liberiaDateOnly, liberiaDateTime } from "@/lib/time";
 import {
   NIGHT_OD_ROSTER_ROLES, assignNightOd, canSubmitNightOd, daysUntil, myNightOdOptions, nightOdOfficersOptions, nightOdRecipientOptions,
-  nightOdReportsOptions, nightOdRosterOptions, platoonCounts, refreshNightOd, removeNightOd, submitNightOd,
+  nightOdReportsOptions, nightOdRosterOptions, platoonCounts, refreshNightOd, removeNightOd, submitNightOd, totalElementFor,
   type NightOdDuty, type NightOdReport,
 } from "@/lib/night-od";
 
@@ -174,8 +174,8 @@ function Roster({ canEdit, showReports, today, onView }: { canEdit: boolean; sho
   );
 }
 
-type Row = { platoon: string; male: string; female: string; sick_call: string; on_pass: string; total_element: string; dismissed: string };
-const EMPTY: Row = { platoon: "", male: "", female: "", sick_call: "", on_pass: "", total_element: "", dismissed: "" };
+type Row = { platoon: string; male: string; female: string; sick_call: string; on_pass: string; dismissed: string };
+const EMPTY: Row = { platoon: "", male: "", female: "", sick_call: "", on_pass: "", dismissed: "" };
 const COUNTS = [["total_element", "Total Element"], ["dismissed", "Dismissed"], ["male", "Male"], ["female", "Female"], ["sick_call", "Sick call"], ["on_pass", "On pass"]] as const;
 
 function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void }) {
@@ -188,14 +188,14 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
   const [incidentResponse, setIncidentResponse] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (i: number, key: keyof Row, value: string) => setRows(rs => rs.map((r, n) => (n === i ? { ...r, [key]: value } : r)));
-  const total = (key: (typeof COUNTS)[number][0]) => rows.reduce((s, r) => s + (Number(r[key]) || 0), 0);
+  const total = (key: (typeof COUNTS)[number][0]) => rows.reduce((s, r) => s + (key === "total_element" ? totalElementFor(r.male, r.female) : (Number(r[key]) || 0)), 0);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
       await submitNightOd(duty.id, {
-        platoons: rows.map(r => ({ platoon: r.platoon.trim(), male: Number(r.male), female: Number(r.female), sick_call: Number(r.sick_call), on_pass: Number(r.on_pass), total_element: Number(r.total_element), dismissed: Number(r.dismissed) })),
+        platoons: rows.map(r => ({ platoon: r.platoon.trim(), male: Number(r.male), female: Number(r.female), sick_call: Number(r.sick_call), on_pass: Number(r.on_pass), total_element: totalElementFor(r.male, r.female), dismissed: Number(r.dismissed) })),
         sick_call_response: sickResponse.trim(),
         incidents: noIncident ? "No incident" : incidents.trim(),
         incident_response: noIncident ? "" : incidentResponse.trim(),
@@ -212,7 +212,7 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Night OD report — {day(duty.duty_date)}</DialogTitle>
-          <DialogDescription>Recruit head count by platoon. Once submitted, the report goes to A-6 and cannot be changed.</DialogDescription>
+          <DialogDescription>Recruit head count by platoon. Total Element is calculated automatically as Male + Female. Once submitted, the report goes to A-6 and cannot be changed.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-5">
           <div className="space-y-3">
@@ -221,7 +221,7 @@ function ReportForm({ duty, onClose }: { duty: NightOdDuty; onClose: () => void 
                 <legend className="sr-only">Platoon {i + 1}</legend>
                 <div className="space-y-1 col-span-2 sm:col-span-1"><Label htmlFor={`platoon-${i}`}>Platoon</Label><Input id={`platoon-${i}`} value={r.platoon} onChange={e => set(i, "platoon", e.target.value)} placeholder="e.g. Platoon 1" maxLength={60} required /></div>
                 {COUNTS.map(([key, label]) => (
-                  <div key={key} className="space-y-1"><Label htmlFor={`${key}-${i}`}>{label}</Label><Input id={`${key}-${i}`} type="number" inputMode="numeric" min={0} max={99999} step={1} value={r[key]} onChange={e => set(i, key, e.target.value)} required /></div>
+                  <div key={key} className="space-y-1"><Label htmlFor={`${key}-${i}`}>{label}</Label><Input id={`${key}-${i}`} type="number" inputMode="numeric" min={0} step={1} value={key === "total_element" ? totalElementFor(r.male, r.female) : r[key]} readOnly={key === "total_element"} max={key === "total_element" ? 199998 : 99999} onChange={e => { if (key !== "total_element") set(i, key, e.target.value); }} required={key !== "total_element"} /></div>
                 ))}
                 <Button type="button" variant="ghost" size="icon" aria-label={`Remove platoon ${i + 1}`} disabled={rows.length === 1} onClick={() => setRows(rs => rs.filter((_, n) => n !== i))}><Trash2 className="h-4 w-4" /></Button>
               </fieldset>
